@@ -1,95 +1,79 @@
-# Spring Boot Microservices
-This repository contains the latest source code of the spring-boot-microservices tutorial
+# Phone Shop – Microservices với Spring Boot
 
-You can watch the tutorial on Youtube [here](https://youtu.be/yn_stY3HCr8?si=EjrBEUl0P-bzSWRG)
+Cửa hàng bán điện thoại xây dựng theo kiến trúc microservices (Spring Boot + Angular).
 
-## MVP demo (recommended)
+## Demo MVP (khuyến nghị)
 
-Use this small local stack to learn the main microservices concepts without first setting up Kubernetes, Keycloak, or the monitoring stack.
+Dùng stack nhỏ chạy trên máy cá nhân để học các khái niệm microservices chính mà không cần cài Kubernetes, Keycloak hay bộ giám sát trước.
 
-### What the demo runs
+### Stack demo gồm
 
-- API Gateway on port `9000` as the single entry point; authentication is intentionally disabled in the `mvp` profile.
-- Product Service on port `8080`, storing products in MongoDB.
-- Order Service on port `8081`, storing orders in its own MySQL database and making a synchronous HTTP call to Inventory Service.
-- Inventory Service on port `8082`, using a separate MySQL database.
-- Kafka plus Schema Registry for the asynchronous `order-placed` event; Notification Service consumes the event and sends a demo email to Mailpit.
-- Angular demo UI on port `4200`, Mailpit UI on port `8025`; use `docker compose -f docker-compose.mvp.yml logs -f notification-service` to follow event consumption.
+- API Gateway cổng `9000` là điểm vào duy nhất; xác thực được cố ý tắt trong profile `mvp`.
+- Product Service cổng `8080`, lưu sản phẩm trong MongoDB.
+- Order Service cổng `8081`, lưu đơn hàng trong MySQL riêng và gọi HTTP đồng bộ sang Inventory Service.
+- Inventory Service cổng `8082`, dùng database MySQL riêng.
+- Kafka + Schema Registry cho sự kiện bất đồng bộ `order-placed`; Notification Service nhận sự kiện và gửi email demo tới Mailpit.
+- Giao diện Angular cổng `4200`, giao diện Mailpit cổng `8025`; xem quá trình nhận sự kiện bằng `docker compose -f docker-compose.yml logs -f notification-service`.
 
-The two SQL services use separate databases on one MySQL server to keep the demo lightweight. Each service owns its schema; production deployments can give them separate database instances.
+Hai service dùng SQL có database riêng trên cùng một MySQL server để demo nhẹ. Mỗi service sở hữu schema của mình; khi triển khai thật có thể dùng instance riêng.
 
-### Services and ports
+### Dịch vụ và cổng
 
-The MVP stack is defined in `docker-compose.mvp.yml`. Ports in the **Host** column are published on your computer; internal-only ports are reachable by other containers using the Compose service name.
+Stack MVP được định nghĩa trong `docker-compose.yml`. Cổng ở cột **Host** được mở ra máy của bạn; cổng chỉ nội bộ thì các container khác truy cập bằng tên service trong Compose.
 
-| Service | Port(s) | Host access | Purpose |
+| Service | Cổng | Truy cập từ host | Mục đích |
 | --- | --- | --- | --- |
-| `frontend` | container `80` | `4200` | Angular demo shop: `http://localhost:4200` |
-| `api-gateway` | `9000` | `9000` | API entry point and Swagger UI: `http://localhost:9000/swagger-ui.html` |
-| `product-service` | `8080` | `8080` | Product API and Swagger UI |
-| `order-service` | `8081` | `8081` | Order API and Swagger UI |
-| `inventory-service` | `8082` | `8082` | Inventory API and Swagger UI |
-| `notification-service` | None | Not published | Kafka event consumer; no HTTP endpoint |
-| `mongodb` | `27017` | Internal only | Product database |
-| `mysql` | `3306` | Internal only | Order and inventory databases |
-| `zookeeper` | `2181` | Internal only | Kafka coordination |
-| `broker` | `29092`, `9092` | Not published | Kafka listeners; services connect to `broker:29092` |
-| `schema-registry` | `8081` | Internal only | Kafka Avro schema registry |
-| `mailpit` | UI `8025`, SMTP `1025` | UI `8025`; SMTP internal only | View demo emails at `http://localhost:8025`; Notification Service sends to `mailpit:1025` |
+| `frontend` | container `80` | `4200` | Cửa hàng Angular: `http://localhost:4200` |
+| `api-gateway` | `9000` | `9000` | Điểm vào API và Swagger UI: `http://localhost:9000/swagger-ui.html` |
+| `product-service` | `8080` | `8080` | API sản phẩm và Swagger UI |
+| `order-service` | `8081` | `8081` | API đơn hàng và Swagger UI |
+| `inventory-service` | `8082` | `8082` | API tồn kho và Swagger UI |
+| `notification-service` | Không có | Không mở | Consumer sự kiện Kafka, không có HTTP endpoint |
+| `mongodb` | `27017` | Chỉ nội bộ | Database sản phẩm |
+| `mysql` | `3306` | Chỉ nội bộ | Database đơn hàng và tồn kho |
+| `zookeeper` | `2181` | Chỉ nội bộ | Điều phối Kafka |
+| `broker` | `29092`, `9092` | Không mở | Kafka listener; các service kết nối `broker:29092` |
+| `schema-registry` | `8081` | Chỉ nội bộ | Schema Registry cho Avro |
+| `mailpit` | UI `8025`, SMTP `1025` | UI `8025`; SMTP chỉ nội bộ | Xem email demo tại `http://localhost:8025`; Notification Service gửi tới `mailpit:1025` |
 
-The separate `docker-compose.yml` file starts the full infrastructure stack. Its published host-to-container ports are:
+Các service tùy chọn (Kafka UI `8086`, Keycloak `8181`, Loki `3100`, Prometheus `9090`, Tempo `3110`/`9411`, Grafana `3000`) nằm trong cùng file và chỉ chạy khi thêm `--profile full`: `docker compose --profile full up --build`.
 
-| Service | Host -> container port | Purpose |
-| --- | --- | --- |
-| `mongodb` | `27017 -> 27017` | MongoDB |
-| `mysql` | `3306 -> 3306` | MySQL |
-| `zookeeper` | `2181 -> 2181` | ZooKeeper client connection |
-| `broker` | `9092 -> 9092`, `29092 -> 29092` | Kafka listeners |
-| `schema-registry` | `8085 -> 8081` | Schema Registry |
-| `kafka-ui` | `8086 -> 8080` | Kafka UI |
-| `keycloak-mysql` | Not published (`3306` internal) | Keycloak database |
-| `keycloak` | `8181 -> 8080` | Keycloak Admin Console |
-| `loki` | `3100 -> 3100` | Log aggregation |
-| `prometheus` | `9090 -> 9090` | Metrics and Prometheus UI |
-| `tempo` | `3110 -> 3100`, `9411 -> 9411` | Tracing and Zipkin receiver |
-| `grafana` | `3000 -> 3000` | Grafana dashboards |
+### Khởi động
 
-The two Compose files represent different deployment profiles. Use the MVP port table for the demo application; services marked internal-only are not directly accessible from the host.
-
-### Start
-
-Requirements: Java 21, Maven, and Docker with the Compose plugin. Maven builds the five services once; Docker then packages the jars into small runtime images.
+Yêu cầu: Java 21, Maven, Docker kèm Compose plugin. Maven build năm service một lần; Docker sau đó đóng gói file jar thành image runtime nhỏ.
 
 ```shell
 mvn -B -ntp -Dmaven.test.skip=true package
-docker compose -f docker-compose.mvp.yml up --build
+docker compose -f docker-compose.yml up --build
 ```
 
-Open `http://localhost:4200` for the demo shop, `http://localhost:8025` for captured emails, and `http://localhost:9000/swagger-ui.html` for API documentation. On a fresh database, choose **Nạp 4 sản phẩm mẫu** in the shop; these sample SKUs already have inventory records. Stop the stack with `Ctrl+C`, then run `docker compose -f docker-compose.mvp.yml down`. Demo data is kept in named volumes; `docker compose -f docker-compose.mvp.yml down -v` removes that data.
+Mở `http://localhost:4200` để vào cửa hàng, `http://localhost:8025` để xem email đã gửi, `http://localhost:9000/swagger-ui.html` để xem tài liệu API. Với database mới, bấm **Nạp 4 điện thoại mẫu** trong cửa hàng; các SKU mẫu này đã có sẵn bản ghi tồn kho. Dừng stack bằng `Ctrl+C`, rồi chạy `docker compose -f docker-compose.yml down`. Dữ liệu demo nằm trong named volume; `docker compose -f docker-compose.yml down -v` sẽ xóa dữ liệu đó.
 
-### Test APIs with Swagger UI
+Tồn kho mẫu: `iphone_15_pro_256_black` (50), `galaxy_s24_ultra_512_gray` (30), `xiaomi_14_256_white` (40), `oppo_find_x7_256_blue` (25), `pixel_8_128_hazel` (0, để thử hết hàng); các SKU cũ `iphone_15`, `pixel_8`, `galaxy_24`, `oneplus_12` (100 mỗi loại) vẫn còn.
 
-Open `http://localhost:9000/swagger-ui.html`. Use the API selector to switch between Product, Order, and Inventory Service. Expand an operation, select **Try it out**, enter any required parameters or request body, then select **Execute**. Requests go through the API Gateway, and the `mvp` profile does not require a Keycloak token.
+### Thử API bằng Swagger UI
 
-The UI documents `GET` and `POST /api/product`, `GET` and `POST /api/order`, and `GET /api/inventory`. For an order, use a seeded inventory SKU such as `iphone_15`; the order request also needs a price, quantity, and buyer email/name. The same OpenAPI specs are available at `/aggregate/product-service/v3/api-docs`, `/aggregate/order-service/v3/api-docs`, and `/aggregate/inventory-service/v3/api-docs` on port `9000`.
+Mở `http://localhost:9000/swagger-ui.html`. Dùng ô chọn API để chuyển giữa Product, Order và Inventory Service. Mở một thao tác, chọn **Try it out**, nhập tham số hoặc request body cần thiết, rồi chọn **Execute**. Request đi qua API Gateway, và profile `mvp` không yêu cầu token Keycloak.
 
-### Try the flow
+Giao diện tài liệu có `GET` và `POST /api/product`, `GET` và `POST /api/order`, `GET /api/inventory`. Với đơn hàng, dùng SKU đã có tồn kho như `iphone_15`; request đặt hàng cần thêm giá, số lượng, email và tên người mua. Các OpenAPI spec tương tự có tại `/aggregate/product-service/v3/api-docs`, `/aggregate/order-service/v3/api-docs` và `/aggregate/inventory-service/v3/api-docs` trên cổng `9000`.
 
-Check that inventory has the seeded SKU and stock:
+### Thử luồng đặt hàng
+
+Kiểm tra tồn kho của SKU mẫu:
 
 ```shell
 curl "http://localhost:9000/api/inventory?skuCode=iphone_15&quantity=2"
 ```
 
-Create a product in MongoDB:
+Tạo sản phẩm trong MongoDB:
 
 ```shell
 curl -X POST http://localhost:9000/api/product \
   -H 'Content-Type: application/json' \
-  -d '{"name":"iPhone 15","description":"MVP demo product","skuCode":"iphone_15","price":999.00}'
+  -d '{"name":"iPhone 15","description":"Sản phẩm demo MVP","skuCode":"iphone_15","price":999.00,"brand":"Apple","storage":"128GB","ram":"6GB","color":"Đen"}'
 ```
 
-Place an order. Order Service checks Inventory Service over HTTP, saves the order, then publishes an Avro event to Kafka. Notification Service consumes that event and sends an email that appears in Mailpit:
+Đặt hàng. Order Service kiểm tra Inventory Service qua HTTP, lưu đơn, rồi phát sự kiện Avro lên Kafka. Notification Service nhận sự kiện và gửi email, xem được trong Mailpit:
 
 ```shell
 curl -X POST http://localhost:9000/api/order \
@@ -97,118 +81,120 @@ curl -X POST http://localhost:9000/api/order \
   -d '{"skuCode":"iphone_15","price":999.00,"quantity":2,"userDetails":{"email":"learner@example.com","firstName":"Demo","lastName":"Learner"}}'
 ```
 
-The UI also lets you create products, check stock, place orders, and browse saved orders. View saved orders with `curl http://localhost:9000/api/order`, then inspect the email at `http://localhost:8025`.
+Giao diện web cũng cho phép tạo sản phẩm, kiểm tra tồn kho, đặt hàng và xem các đơn đã lưu. Xem đơn bằng `curl http://localhost:9000/api/order`, rồi kiểm tra email tại `http://localhost:8025`.
 
-### Concepts shown
+### Các khái niệm được minh họa
 
-- API Gateway routes client traffic; Docker Compose service names provide internal DNS for service-to-service calls.
-- Order-to-Inventory is synchronous HTTP; Order-to-Notification is asynchronous Kafka messaging.
-- Product, Order, and Inventory own their data separately; one service does not read another service's database.
-- This MVP runs one instance of each service, so it demonstrates routing, not horizontal load balancing. Kubernetes manifests are a separate, more advanced deployment path.
+- API Gateway định tuyến request từ client; tên service trong Docker Compose đóng vai trò DNS nội bộ cho các lời gọi giữa service.
+- Order -> Inventory là HTTP đồng bộ; Order -> Notification là nhắn tin bất đồng bộ qua Kafka.
+- Product, Order và Inventory sở hữu dữ liệu riêng; service này không đọc database của service khác.
+- MVP chỉ chạy một instance mỗi service nên minh họa định tuyến chứ chưa có cân bằng tải ngang. Manifest Kubernetes là hướng triển khai riêng, nâng cao hơn.
 
-## Services Overview
+## Tổng quan các service
 
 - Product Service
 - Order Service
 - Inventory Service
 - Notification Service
-- API Gateway using Spring Cloud Gateway MVC
-- Shop Frontend using Angular 18
+- API Gateway dùng Spring Cloud Gateway MVC
+- Frontend cửa hàng dùng Angular 18
 
-## Tech Stack
-
-The technologies used in this project are:
+## Công nghệ sử dụng
 
 - Spring Boot
 - Angular
-- Mongo DB
+- MongoDB
 - MySQL
 - Kafka
 - Keycloak
-- Test Containers with Wiremock
-- Grafana Stack (Prometheus, Grafana, Loki and Tempo)
-- API Gateway using Spring Cloud Gateway MVC
+- Testcontainers với WireMock
+- Grafana Stack (Prometheus, Grafana, Loki và Tempo)
+- API Gateway dùng Spring Cloud Gateway MVC
 - Kubernetes
 
+## Kiến trúc ứng dụng
 
-## Application Architecture
-![image](https://github.com/user-attachments/assets/d4ef38bd-8ae5-4cc7-9ac5-7a8e5ec3c969)
+![Kiến trúc ứng dụng](img.png)
 
-## How to run the frontend application
+## Chạy ứng dụng frontend
 
-Make sure you have the following installed on your machine:
+Đảm bảo máy đã cài:
 
 - Node.js
 - NPM
 - Angular CLI
 
-Run the following commands to start the frontend application
+Chạy các lệnh sau để khởi động frontend:
 
 ```shell
 cd frontend
 npm install
 npm run start
 ```
-## How to build the backend services
 
-Run the following command to build and package the backend services into a docker container
+## Build các backend service
+
+Chạy lệnh sau để build và đóng gói các service backend thành docker image:
 
 ```shell
-mvn spring-boot:build-image -DdockerPassword=<your-docker-account-password>
+mvn spring-boot:build-image -DdockerPassword=<mat-khau-tai-khoan-docker>
 ```
 
-The above command will build and package the services into a docker container and push it to your docker hub account.
+Lệnh trên build và đóng gói các service thành docker image rồi đẩy lên tài khoản Docker Hub của bạn.
 
-## How to run the backend services
+## Chạy các backend service trên Kubernetes
 
-Make sure you have the following installed on your machine:
+Đảm bảo máy đã cài:
 
 - Java 21
 - Docker
 - Kind Cluster - https://kind.sigs.k8s.io/docs/user/quick-start/#installation
 
-### Start Kind Cluster
-    
-Run the k8s/kind/create-kind-cluster.sh script to create the kind Kubernetes cluster
+### Khởi động Kind Cluster
+
+Chạy script `k8s/kind/create-kind-cluster.sh` để tạo cluster Kubernetes kind:
 
 ```shell
 ./k8s/kind/create-kind-cluster.sh
 ```
-This will create a kind cluster and pre-load all the required docker images into the cluster, this will save you time downloading the images when you deploy the application.
 
-### Deploy the infrastructure
+Script tạo kind cluster và nạp sẵn các docker image cần thiết vào cluster, giúp tiết kiệm thời gian tải image khi triển khai ứng dụng.
 
-Run the k8s/manisfests/infrastructure.yaml file to deploy the infrastructure
+### Triển khai hạ tầng
+
+Áp dụng file `k8s/manifests/infrastructure.yaml` để triển khai hạ tầng:
 
 ```shell
 kubectl apply -f k8s/manifests/infrastructure.yaml
 ```
 
-### Deploy the services
+### Triển khai các service
 
-Run the k8s/manifests/applications.yaml file to deploy the services
+Áp dụng file `k8s/manifests/applications.yaml` để triển khai các service:
 
 ```shell
 kubectl apply -f k8s/manifests/applications.yaml
 ```
 
-### Access the API Gateway
+### Truy cập API Gateway
 
-To access the API Gateway, you need to port-forward the gateway service to your local machine
+Port-forward gateway service về máy:
 
 ```shell
 kubectl port-forward svc/gateway-service 9000:9000
 ```
 
-### Access the Keycloak Admin Console
-To access the Keycloak admin console, you need to port-forward the keycloak service to your local machine
+### Truy cập trang quản trị Keycloak
+
+Port-forward service keycloak về máy:
 
 ```shell
 kubectl port-forward svc/keycloak 8080:8080
 ```
 
-### Access the Grafana Dashboards
-To access the Grafana dashboards, you need to port-forward the grafana service to your local machine
+### Truy cập dashboard Grafana
+
+Port-forward service grafana về máy:
 
 ```shell
 kubectl port-forward svc/grafana 3000:3000
