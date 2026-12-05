@@ -1,0 +1,119 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.4)
+
+2026-12-03T12:08:34.047+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] c.t.m.i.InventoryServiceApplication      : Starting InventoryServiceApplication v1.0-SNAPSHOT using Java 21.0.13.0.3 with PID 98754 (/home/nhanlx05/projects/spring-boot-3-microservices-course/inventory-service/target/inventory-service-1.0-SNAPSHOT.jar started by nhanlx05 in /home/nhanlx05/projects/spring-boot-3-microservices-course)
+2026-12-03T12:08:34.052+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] c.t.m.i.InventoryServiceApplication      : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T12:08:36.721+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T12:08:36.788+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 58 ms. Found 1 JPA repository interface.
+2026-12-03T12:08:38.023+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8082 (http)
+2026-12-03T12:08:38.043+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T12:08:38.044+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.19]
+2026-12-03T12:08:38.091+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-03T12:08:38.092+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3679 ms
+2026-12-03T12:08:39.000+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T12:08:39.644+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@552cb0d5
+2026-12-03T12:08:39.647+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T12:08:40.144+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 9.22.3 by Redgate
+2026-12-03T12:08:40.147+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.f.c.internal.license.VersionPrinter    : See release notes here: https://rd.gt/416ObMi
+2026-12-03T12:08:40.147+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.f.c.internal.license.VersionPrinter    : 
+2026-12-03T12:08:40.318+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:3306/inventory_service (MySQL 8.3)
+2026-12-03T12:08:40.383+07:00  WARN 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.3 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.0.
+2026-12-03T12:08:40.474+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `inventory_service`.`flyway_schema_history` does not exist yet
+2026-12-03T12:08:40.480+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.048s)
+2026-12-03T12:08:40.592+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `inventory_service`.`flyway_schema_history` ...
+2026-12-03T12:08:40.782+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.core.internal.command.DbMigrate      : Current version of schema `inventory_service`: << Empty Schema >>
+2026-12-03T12:08:40.806+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.core.internal.command.DbMigrate      : Migrating schema `inventory_service` to version "1 - init"
+2026-12-03T12:08:40.862+07:00  WARN 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-03T12:08:40.863+07:00  WARN 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-03T12:08:40.990+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.core.internal.command.DbMigrate      : Migrating schema `inventory_service` to version "2 - add inventory"
+2026-12-03T12:08:41.105+07:00  INFO 98754 --- [inventory-service] [           main] [6b10f958a8f27629e78b628c714f9440-e78b628c714f9440] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema `inventory_service`, now at version v2 (execution time 00:00.098s)
+2026-12-03T12:08:41.326+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-03T12:08:41.453+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-12-03T12:08:41.551+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-03T12:08:42.065+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T12:08:43.701+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-03T12:08:43.708+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T12:08:45.105+07:00  WARN 98754 --- [inventory-service] [           main] [                                                 ] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-03T12:08:46.911+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 15 endpoint(s) beneath base path '/actuator'
+2026-12-03T12:08:47.084+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8082 (http) with context path ''
+2026-12-03T12:08:47.117+07:00  INFO 98754 --- [inventory-service] [           main] [                                                 ] c.t.m.i.InventoryServiceApplication      : Started InventoryServiceApplication in 14.027 seconds (process running for 14.682)
+2026-12-03T12:09:24.912+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-1] [                                                 ] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03T12:09:24.913+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-1] [                                                 ] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-03T12:09:24.923+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-1] [                                                 ] o.s.web.servlet.DispatcherServlet        : Completed initialization in 10 ms
+2026-12-03T12:09:54.595+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-2] [6b10f9a2c58c0b5d06979bf36a1d9ac0-e275c8273b28ecf2] c.t.m.i.service.InventoryService         :  Start -- Received request to check stock for skuCode iphone_15, with quantity 2
+2026-12-03T12:09:54.782+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-2] [6b10f9a2c58c0b5d06979bf36a1d9ac0-8ddcfb9bef7a152e] c.t.m.i.service.InventoryService         :  End -- Product with skuCode iphone_15, and quantity 2, is in stock - true
+2026-12-03T12:10:21.352+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-3] [6b10f9bdaa09a3b5751c245c6c715249-f03b359df3dc60b2] c.t.m.i.service.InventoryService         :  Start -- Received request to check stock for skuCode iphone_15, with quantity 2
+2026-12-03T12:10:21.356+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-3] [6b10f9bdaa09a3b5751c245c6c715249-325dffada4e9df10] c.t.m.i.service.InventoryService         :  End -- Product with skuCode iphone_15, and quantity 2, is in stock - true
+2026-12-03T12:10:51.519+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-4] [6b10f9db0105cbc2933c60d00624e683-aeee877d8c693e59] c.t.m.i.service.InventoryService         :  Start -- Received request to check stock for skuCode iphone_15, with quantity 2
+2026-12-03T12:10:51.539+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-4] [6b10f9db0105cbc2933c60d00624e683-a86c5cf9e193287e] c.t.m.i.service.InventoryService         :  End -- Product with skuCode iphone_15, and quantity 2, is in stock - true
+2026-12-03T13:05:17.320+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-6] [6b11069c88e5e637dcfefdfea369c40c-3c4ce97b46b1fd50] c.t.m.i.service.InventoryService         :  Start -- Received request to check stock for skuCode iphone_15, with quantity 1
+2026-12-03T13:05:17.563+07:00  INFO 98754 --- [inventory-service] [nio-8082-exec-6] [6b11069c88e5e637dcfefdfea369c40c-894e29f1dc1c7668] c.t.m.i.service.InventoryService         :  End -- Product with skuCode iphone_15, and quantity 1, is in stock - true
+2026-12-03T14:17:21.805+07:00  INFO 98754 --- [inventory-service] [ionShutdownHook] [                                                 ] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T14:17:21.867+07:00  INFO 98754 --- [inventory-service] [ionShutdownHook] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+14:17:21,907 |-ERROR in com.github.loki4j.client.pipeline.DefaultPipeline@39091a84 - Error while sending Batch #19d79fe2ed45 (427 bytes) to Loki (http://localhost:3100/loki/api/v1/push) java.net.ConnectException
+	at java.net.ConnectException
+	at 	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:955)
+	at 	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133)
+	at 	at com.github.loki4j.client.http.JavaHttpClient.send(JavaHttpClient.java:68)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.sendBatch(DefaultPipeline.java:263)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.sendStep(DefaultPipeline.java:249)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.runSendLoop(DefaultPipeline.java:183)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.lambda$start$2(DefaultPipeline.java:108)
+	at 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at 	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException
+	at 	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1065)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:227)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238)
+	at 	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at 	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at 	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773)
+	at 	... 3 common frames omitted
+Caused by: java.nio.channels.ClosedChannelException
+	at 	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:202)
+	at 	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:786)
+	at 	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:874)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:210)
+	at 	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:212)
+	at 	... 9 common frames omitted
+2026-12-03T14:17:24.969+07:00  INFO 98754 --- [inventory-service] [ionShutdownHook] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+14:17:25,605 |-ERROR in com.github.loki4j.client.pipeline.DefaultPipeline@39091a84 - Error while sending Batch #19d87e9f341e (656 bytes) to Loki (http://localhost:3100/loki/api/v1/push) java.net.ConnectException
+	at java.net.ConnectException
+	at 	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:955)
+	at 	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133)
+	at 	at com.github.loki4j.client.http.JavaHttpClient.send(JavaHttpClient.java:68)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.sendBatch(DefaultPipeline.java:263)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.sendStep(DefaultPipeline.java:249)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.runSendLoop(DefaultPipeline.java:183)
+	at 	at com.github.loki4j.client.pipeline.DefaultPipeline.lambda$start$2(DefaultPipeline.java:108)
+	at 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at 	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException
+	at 	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1065)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:227)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238)
+	at 	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at 	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at 	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773)
+	at 	... 3 common frames omitted
+Caused by: java.nio.channels.ClosedChannelException
+	at 	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:202)
+	at 	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:786)
+	at 	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:874)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:210)
+	at 	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at 	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:212)
+	at 	... 9 common frames omitted

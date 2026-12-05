@@ -1,0 +1,16 @@
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Northstar Shop - trang chủ">
+    <span class="brand-mark">N</span>
+    <span class="brand-copy"><strong>northstar</strong><small>MICROSERVICES SHOP</small></span>
+  </a>
+
+  <nav class="main-nav" aria-label="Điều hướng chính">
+    <a routerLink="/" [routerLinkActiveOptions]="{exact: true}" routerLinkActive="active">Cửa hàng</a>
+    <a routerLink="/add-product" routerLinkActive="active">Sản phẩm</a>
+  </nav>
+
+  <div class="header-actions">
+    <span class="environment-badge"><span></span> MVP LOCAL</span>
+    <a class="mailpit-link" href="http://localhost:8025" target="_blank" rel="noreferrer">Hộp thư demo <span aria-hidden="true">↗</span></a>
+  </div>
+</header>

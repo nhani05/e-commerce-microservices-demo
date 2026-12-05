@@ -1,0 +1,60 @@
+<main class="form-page">
+  <a class="back-link" routerLink="/"><span>←</span> Quay lại cửa hàng</a>
+  <section class="product-form-layout">
+    <div class="form-intro">
+      <p class="eyebrow">PRODUCT SERVICE · MONGODB</p>
+      <h1>Mỗi món hàng<br><em>bắt đầu từ đây.</em></h1>
+      <p>Biểu mẫu này gửi yêu cầu tạo sản phẩm qua API Gateway. Product Service sẽ lưu thông tin vào cơ sở dữ liệu MongoDB riêng.</p>
+      <div class="form-architecture"><span class="architecture-step">BROWSER</span><i>→</i><span class="architecture-step active">GATEWAY</span><i>→</i><span class="architecture-step">PRODUCT</span></div>
+      <div class="sku-tip"><span class="tip-mark">i</span><p><strong>Mẹo để demo đặt hàng</strong>Dùng một trong các SKU đã có tồn kho: <code>iphone_15_pro_256_black</code>, <code>galaxy_s24_ultra_512_gray</code>, <code>xiaomi_14_256_white</code> hoặc <code>oppo_find_x7_256_blue</code>.</p></div>
+    </div>
+
+    <div class="product-form-card">
+      <div class="form-card-heading"><div><span class="section-kicker">01 / THÔNG TIN SẢN PHẨM</span><h2>Tạo sản phẩm</h2></div><span class="form-card-number">N° 01</span></div>
+
+      @if (productCreated) {
+        <div class="success-banner" role="status"><span>✓</span><div><strong>Sản phẩm đã được tạo.</strong><small>Product Service đã lưu dữ liệu thành công.</small></div></div>
+        <a class="primary-button return-button" routerLink="/">Xem trong cửa hàng <span>↗</span></a>
+      }
+      @if (errorMessage) { <div class="error-banner" role="alert">{{ errorMessage }}</div> }
+
+      <form [formGroup]="addProductForm" (ngSubmit)="onSubmit()" novalidate>
+        <label for="skuCode">MÃ SKU <span>BẮT BUỘC</span></label>
+        <input id="skuCode" type="text" formControlName="skuCode" placeholder="vd: iphone_15_pro_256_black" autocomplete="off">
+        @if (addProductForm.controls.skuCode.touched && addProductForm.controls.skuCode.invalid) {
+          <small class="field-error">Nhập SKU bằng chữ thường, số và dấu gạch dưới.</small>
+        }
+
+        <label for="name">TÊN ĐIỆN THOẠI <span>BẮT BUỘC</span></label>
+        <input id="name" type="text" formControlName="name" placeholder="vd: iPhone 15 Pro">
+        @if (addProductForm.controls.name.touched && addProductForm.controls.name.invalid) {
+          <small class="field-error">Tên sản phẩm cần ít nhất 3 ký tự.</small>
+        }
+
+        <label for="brand">HÃNG</label>
+        <input id="brand" type="text" formControlName="brand" placeholder="Apple, Samsung, Xiaomi...">
+        <label for="storage">DUNG LƯỢNG</label>
+        <input id="storage" type="text" formControlName="storage" placeholder="256GB">
+        <label for="ram">RAM</label>
+        <input id="ram" type="text" formControlName="ram" placeholder="8GB">
+        <label for="color">MÀU SẮC</label>
+        <input id="color" type="text" formControlName="color" placeholder="Đen">
+
+        <label for="description">MÔ TẢ <span>BẮT BUỘC</span></label>
+        <textarea id="description" rows="4" formControlName="description" placeholder="Mô tả ngắn gọn về sản phẩm..."></textarea>
+        @if (addProductForm.controls.description.touched && addProductForm.controls.description.invalid) {
+          <small class="field-error">Mô tả cần ít nhất 10 ký tự.</small>
+        }
+
+        <label for="price">GIÁ BÁN (USD) <span>BẮT BUỘC</span></label>
+        <div class="price-input"><span>$</span><input id="price" type="number" min="1" step="1" formControlName="price" placeholder="0"></div>
+        @if (addProductForm.controls.price.touched && addProductForm.controls.price.invalid) {
+          <small class="field-error">Giá phải lớn hơn 0.</small>
+        }
+
+        <button class="primary-button form-submit" type="submit" [disabled]="saving || addProductForm.invalid">{{ saving ? 'Đang tạo sản phẩm...' : 'Lưu sản phẩm' }} <span>↗</span></button>
+      </form>
+      <p class="form-footnote">REQUEST: POST /api/product <span>·</span> ROUTED BY API GATEWAY</p>
+    </div>
+  </section>
+</main>

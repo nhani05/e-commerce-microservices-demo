@@ -1,0 +1,121 @@
+<main class="dashboard-shell">
+  <section class="welcome-strip">
+    <div class="welcome-copy">
+      <p class="eyebrow">PHONE SHOP · MVP</p>
+      <h1>Điện thoại chính hãng,<br><em>giá tốt mỗi ngày.</em></h1>
+      <p class="welcome-description">Cửa hàng điện thoại MVP: chọn máy, kiểm tra tồn kho và đặt hàng qua các microservice phối hợp với nhau.</p>
+      <div class="welcome-meta"><span class="live-dot"></span> Hệ thống demo sẵn sàng <span class="meta-divider"></span> API Gateway · :9000</div>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="art-sun"></div><div class="art-device"><span></span><i></i></div>
+      <span class="art-label">KẾT NỐI<br>TINH GỌN</span>
+      <span class="art-index">N° 01</span>
+    </div>
+    <div class="welcome-index"><span>01</span><span class="index-rule"></span><span>04</span></div>
+  </section>
+
+  <div class="demo-stats" aria-label="Trạng thái hệ thống demo">
+    <div><span class="stat-label">SẢN PHẨM</span><strong>{{ products.length.toString().padStart(2, '0') }}</strong><small>Product Service</small></div>
+    <div><span class="stat-label">ĐƠN HÀNG</span><strong>{{ orders.length.toString().padStart(2, '0') }}</strong><small>Order Service</small></div>
+    <div><span class="stat-label">TỒN KHO</span><strong class="stat-status"><span class="live-dot"></span> LIVE</strong><small>Inventory Service</small></div>
+    <div><span class="stat-label">THÔNG BÁO</span><strong class="stat-status">KAFKA</strong><small>Mailpit · :8025</small></div>
+  </div>
+
+  <section class="workspace">
+    <aside class="buyer-panel">
+      <div class="section-kicker"><span>01 / THANH TOÁN</span><span class="tiny-rule"></span></div>
+      <h2>Thông tin<br>người mua</h2>
+      <p class="panel-intro">Thông tin này đi theo sự kiện order-placed đến Notification Service.</p>
+      <label class="field-label" for="buyer-first">TÊN</label>
+      <div class="name-fields">
+        <input id="buyer-first" [(ngModel)]="buyer.firstName" placeholder="Demo" autocomplete="given-name">
+        <input [(ngModel)]="buyer.lastName" placeholder="Learner" aria-label="Họ" autocomplete="family-name">
+      </div>
+      <label class="field-label" for="buyer-email">EMAIL NHẬN DEMO</label>
+      <input id="buyer-email" class="buyer-email" type="email" [(ngModel)]="buyer.email" placeholder="ban@example.com" autocomplete="email">
+      <div class="event-note"><span class="event-icon">↗</span><span><strong>Đồng bộ + bất đồng bộ</strong><small>Order gọi Inventory qua HTTP, sau đó phát sự kiện Kafka.</small></span></div>
+      <a class="mailpit-inline" href="http://localhost:8025" target="_blank" rel="noreferrer">Mở Mailpit để xem email <span>↗</span></a>
+    </aside>
+
+    <div class="catalog-panel">
+      <div class="catalog-heading">
+        <div>
+          <div class="section-kicker"><span>02 / MARKETPLACE</span><span class="tiny-rule"></span></div>
+          <h2>{{ activeView === 'catalog' ? 'Chọn điện thoại bạn thích' : 'Đơn hàng gần đây' }}</h2>
+        </div>
+        <a class="outline-button" routerLink="/add-product"><span>+</span> Thêm sản phẩm</a>
+      </div>
+
+      <div class="view-tabs" role="tablist" aria-label="Danh sách cửa hàng">
+        <button type="button" role="tab" [attr.aria-selected]="activeView === 'catalog'" [class.selected]="activeView === 'catalog'" (click)="chooseView('catalog')">Tất cả sản phẩm <span>{{ products.length }}</span></button>
+        <button type="button" role="tab" [attr.aria-selected]="activeView === 'orders'" [class.selected]="activeView === 'orders'" (click)="chooseView('orders')">Lịch sử đơn hàng <span>{{ orders.length }}</span></button>
+      </div>
+
+      @if (notice) { <div class="notice-banner" role="status">{{ notice }}</div> }
+      @if (productError) { <div class="error-banner" role="alert">{{ productError }} <button type="button" (click)="loadProducts()">Thử lại</button></div> }
+
+      @if (activeView === 'catalog') {
+        @if (loadingProducts) {
+          <div class="empty-state"><span class="loader-mark"></span><p>Đang tải sản phẩm từ Product Service...</p></div>
+        } @else if (products.length === 0) {
+          <div class="empty-state empty-catalog">
+            <span class="empty-number">N° 00</span>
+            <h3>Chưa có điện thoại nào.</h3>
+            <p>Tạo danh mục mẫu với 4 mẫu điện thoại đã có sẵn tồn kho để bắt đầu demo ngay.</p>
+            <button class="primary-button" type="button" [disabled]="creatingDemoCatalog" (click)="seedDemoCatalog()">{{ creatingDemoCatalog ? 'Đang tạo danh mục...' : 'Nạp 4 điện thoại mẫu' }}</button>
+          </div>
+        } @else {
+          <div class="product-grid">
+            @for (product of products; track product.id || product.skuCode; let i = $index) {
+              <article class="product-card">
+                <div class="product-art" [ngClass]="{'art-ochre': i % 4 === 0, 'art-sage': i % 4 === 1, 'art-blue': i % 4 === 2, 'art-clay': i % 4 === 3}">
+                  <span class="product-edition">PHONE / {{ (i + 1).toString().padStart(2, '0') }}</span>
+                  <div class="product-object"><span></span><i></i></div>
+                  <span class="product-art-index">{{ product.skuCode }}</span>
+                </div>
+                <div class="product-info">
+                  <div class="product-title-row"><div><p class="product-sku">{{ product.skuCode }}</p><h3>{{ product.name }}</h3></div><strong class="product-price">{{ product.price | currency:'USD':'symbol':'1.0-0' }}</strong></div>
+                  <p class="product-specs">{{ product.brand }} · {{ product.storage }} · RAM {{ product.ram }} · {{ product.color }}</p>
+                  <p class="product-description">{{ product.description }}</p>
+                  <div class="stock-feedback" [ngClass]="'stock-' + (stockStates[product.skuCode] || 'idle')" aria-live="polite">
+                    @if (stockStates[product.skuCode] === 'checking') { <span class="mini-spinner"></span> Đang hỏi Inventory Service... }
+                    @else if (stockMessages[product.skuCode]) { <span class="stock-dot"></span> {{ stockMessages[product.skuCode] }} }
+                    @else { <span class="stock-dot"></span> Tồn kho được quản lý bởi Inventory Service }
+                  </div>
+                  <div class="product-actions">
+                    <label class="quantity-control"><span>SL</span><input type="number" min="1" max="100" [attr.aria-label]="'Số lượng ' + product.name" [(ngModel)]="quantities[product.skuCode]"></label>
+                    <button class="check-button" type="button" [disabled]="stockStates[product.skuCode] === 'checking'" (click)="checkStock(product)">Kiểm tra kho</button>
+                    <button class="buy-button" type="button" [disabled]="submittingSku === product.skuCode" (click)="placeOrder(product)">{{ submittingSku === product.skuCode ? 'Đang gửi...' : 'Đặt hàng' }} <span>↗</span></button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        @if (loadingOrders) {
+          <div class="empty-state"><span class="loader-mark"></span><p>Đang tải lịch sử đơn hàng...</p></div>
+        } @else if (orderError) {
+          <div class="empty-state"><div class="error-banner" role="alert">{{ orderError }} <button type="button" (click)="loadOrders()">Thử lại</button></div></div>
+        } @else if (orders.length === 0) {
+          <div class="empty-state"><span class="empty-number">N° 00</span><h3>Chưa có đơn hàng nào.</h3><p>Đặt thử một món để xem Order Service lưu dữ liệu và phát sự kiện.</p><button class="text-button" type="button" (click)="chooseView('catalog')">Quay lại cửa hàng <span>↗</span></button></div>
+        } @else {
+          <div class="order-list">
+            @for (order of orders; track order.id || order.orderNumber) {
+              <article class="order-row">
+                <div class="order-mark">OS</div>
+                <div class="order-main"><span class="order-ref">ĐƠN HÀNG / {{ order.orderNumber || order.id }}</span><strong>{{ order.skuCode }}</strong><small>Order Service · lưu trong MySQL</small></div>
+                <div class="order-quantity"><span>SỐ LƯỢNG</span><strong>{{ order.quantity }}</strong></div>
+                <div class="order-total"><span>TỔNG CỘNG</span><strong>{{ order.price * order.quantity | currency:'USD':'symbol':'1.2-2' }}</strong></div>
+                <span class="order-state"><i></i> Đã tiếp nhận</span>
+              </article>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  <footer class="page-footer"><span>BUILT TO LEARN HOW SERVICES TALK.</span><span>PRODUCT · ORDER · INVENTORY · NOTIFICATION</span><a href="http://localhost:9000/swagger-ui.html" target="_blank" rel="noreferrer">API docs ↗</a></footer>
+</main>
