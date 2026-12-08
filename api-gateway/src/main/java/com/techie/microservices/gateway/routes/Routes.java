@@ -7,6 +7,7 @@ import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.servlet.function.RequestPredicate;
 import org.springframework.web.servlet.function.RequestPredicates;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
@@ -28,8 +29,10 @@ public class Routes {
 
     @Bean
     public RouterFunction<ServerResponse> productServiceRoute() {
+        RequestPredicate predicate = RequestPredicates.path("/api/product")
+                .or(RequestPredicates.path("/api/product/**"));
         return GatewayRouterFunctions.route("product_service")
-                .route(RequestPredicates.path("/api/product"), HandlerFunctions.http(productServiceUrl))
+                .route(predicate, HandlerFunctions.http(productServiceUrl))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker("productServiceCircuitBreaker",
                         URI.create("forward:/fallbackRoute")))
                 .build();
@@ -47,8 +50,14 @@ public class Routes {
 
     @Bean
     public RouterFunction<ServerResponse> orderServiceRoute() {
+        RequestPredicate predicate = RequestPredicates.path("/api/order")
+                .or(RequestPredicates.path("/api/order/**"))
+                .or(RequestPredicates.path("/api/voucher"))
+                .or(RequestPredicates.path("/api/voucher/**"))
+                .or(RequestPredicates.path("/api/account"))
+                .or(RequestPredicates.path("/api/account/**"));
         return GatewayRouterFunctions.route("order_service")
-                .route(RequestPredicates.path("/api/order"), HandlerFunctions.http(orderServiceUrl))
+                .route(predicate, HandlerFunctions.http(orderServiceUrl))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker("orderServiceCircuitBreaker",
                         URI.create("forward:/fallbackRoute")))
                 .build();
@@ -66,8 +75,10 @@ public class Routes {
 
     @Bean
     public RouterFunction<ServerResponse> inventoryServiceRoute() {
+        RequestPredicate predicate = RequestPredicates.path("/api/inventory")
+                .or(RequestPredicates.path("/api/inventory/**"));
         return GatewayRouterFunctions.route("inventory_service")
-                .route(RequestPredicates.path("/api/inventory"), HandlerFunctions.http(inventoryServiceUrl))
+                .route(predicate, HandlerFunctions.http(inventoryServiceUrl))
                 .filter(CircuitBreakerFilterFunctions.circuitBreaker("inventoryServiceCircuitBreaker",
                         URI.create("forward:/fallbackRoute")))
                 .build();
@@ -86,8 +97,9 @@ public class Routes {
     @Bean
     public RouterFunction<ServerResponse> fallbackRoute() {
         return route("fallbackRoute")
-                .GET("/fallbackRoute", request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                        .body("Service Unavailable, please try again later"))
+                .route(RequestPredicates.path("/fallbackRoute"),
+                        request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                                .body("Dịch vụ tạm thời gián đoạn, vui lòng thử lại sau ít phút."))
                 .build();
     }
 }

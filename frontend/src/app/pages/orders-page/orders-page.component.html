@@ -1,0 +1,142 @@
+<main class="cps-home-main">
+  @if (toast) {
+    <div class="cps-toast" role="status">{{ toast }}</div>
+  }
+
+  <div class="cps-container">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+      <div>
+        <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 900;">🚚 Tra cứu đơn hàng Smember</h1>
+        <small style="color: var(--cps-muted);">Kiểm tra tiến trình giao nhanh 2h, lịch hẹn cửa hàng và bảo hành điện tử</small>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button
+          type="button"
+          class="cps-chip-toggle"
+          [class.active]="scopeMode === 'MINE'"
+          (click)="scopeMode = 'MINE'; loadOrders()">
+          👤 Đơn của {{ sessionService.currentProfile().firstName }} ({{ sessionService.smemberTier() }})
+        </button>
+        <button
+          type="button"
+          class="cps-chip-toggle"
+          [class.active]="scopeMode === 'ALL'"
+          (click)="scopeMode = 'ALL'; loadOrders()">
+          🌐 Tra cứu toàn bộ đơn
+        </button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
+      <div class="cps-status-tabs" style="margin-bottom: 0;">
+        @for (tab of statusTabs; track tab.id) {
+          <button
+            type="button"
+            [class.active]="statusFilter === tab.id"
+            (click)="statusFilter = tab.id; loadOrders()">
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <input
+        [(ngModel)]="searchRef"
+        placeholder="Nhập mã đơn (#CPS...), SĐT hoặc tên máy..."
+        style="height: 38px; min-width: 270px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--cps-line); background: #fff; font-size: 13px;">
+    </div>
+
+    @if (loading) {
+      <div class="cps-white-card" style="text-align: center; padding: 42px;">Đang tải lịch sử đơn hàng từ Order Service...</div>
+    } @else if (error) {
+      <div class="cps-white-card text-red">{{ error }}</div>
+    } @else if (displayedOrders.length === 0) {
+      <div class="cps-white-card" style="text-align: center; padding: 48px;">
+        <h3>Chưa có đơn hàng nào ở mục này</h3>
+        <a routerLink="/" class="cps-btn-red">Khám phá ưu đãi hôm nay →</a>
+      </div>
+    } @else {
+      @for (order of displayedOrders; track order.id || order.orderNumber) {
+        <article class="cps-order-card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--cps-line);">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <strong style="font-size: 15px;">Đơn hàng #{{ order.orderNumber || order.id }}</strong>
+                @if (order.deliveryType === 'STORE_PICKUP') {
+                  <span class="cps-installment-tag">🏪 Nhận tại CH</span>
+                } @else if (order.deliveryType === 'FAST_2H') {
+                  <span class="cps-discount-ribbon">⚡ Giao nhanh 2H</span>
+                }
+                @if (order.paymentPlan === 'INSTALLMENT_0') {
+                  <span class="cps-installment-tag">💳 Trả góp 0% ({{ order.installmentMonths }}T)</span>
+                }
+              </div>
+              <div style="font-size: 12.5px; color: var(--cps-muted); margin-top: 4px;">
+                {{ order.customerName }} · {{ order.customerPhone || order.customerEmail }} · {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}
+              </div>
+              @if (order.shippingAddress) {
+                <div style="font-size: 12px; color: #374151; margin-top: 2px;">📍 {{ order.shippingAddress }}</div>
+              }
+            </div>
+
+            <div style="text-align: right;">
+              <span class="cps-badge" [ngClass]="'st-' + (order.status || 'PENDING').toLowerCase()">
+                {{ statusLabel(order.status) }}
+              </span>
+              <div class="text-red" style="font-size: 18px; font-weight: 900; margin-top: 6px;">
+                {{ (order.totalAmount ?? order.price) | vnd }}
+              </div>
+            </div>
+          </div>
+
+          @if ((order.status || 'PENDING').toUpperCase() !== 'CANCELLED') {
+            <div class="cps-timeline">
+              <div class="cps-tl-node" [class.done]="stepIndex(order.status) >= 1"><span>1</span>Đặt đơn</div>
+              <div class="cps-tl-node" [class.done]="stepIndex(order.status) >= 2"><span>2</span>Đã giữ máy</div>
+              <div class="cps-tl-node" [class.done]="stepIndex(order.status) >= 3"><span>3</span>Đang giao / Chờ lấy</div>
+              <div class="cps-tl-node" [class.done]="stepIndex(order.status) >= 4"><span>4</span>Hoàn tất</div>
+            </div>
+          }
+
+          <div style="padding: 6px 0;">
+            @for (it of (order.items || []); track it.id || it.skuCode) {
+              <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed #f3f4f6;">
+                <span><strong>{{ it.productName }}</strong> ({{ it.storage }} {{ it.color }}) × {{ it.quantity }}</span>
+                <strong>{{ it.lineTotal | vnd }}</strong>
+              </div>
+            }
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #4b5563;">
+              <span>TT: <strong>{{ order.paymentMethod }}</strong> ({{ order.paymentStatus }})</span>
+              @if (order.smemberDiscount && order.smemberDiscount > 0) {
+                <span class="text-green">· Smember -{{ order.smemberDiscount | vnd }}</span>
+              }
+              @if (order.voucherCode) {
+                <span class="text-green">· Mã {{ order.voucherCode }} -{{ order.discountAmount | vnd }}</span>
+              }
+              @if (order.warrantyPackage) {
+                <span>· 🛡️ {{ order.warrantyPackage }}</span>
+              }
+              @if (order.tradeInDevice) {
+                <span class="text-red">· 🔄 Thu cũ: {{ order.tradeInDevice }}</span>
+              }
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              @if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
+                <button type="button" class="cps-btn-outline" style="min-height: 34px; font-size: 12px;" (click)="cancelOrder(order)">
+                  Hủy đơn & Hoàn kho
+                </button>
+              }
+              @if (sessionService.isAdminMode()) {
+                <a routerLink="/admin" class="cps-btn-red-sm">Duyệt đơn (Admin) →</a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    }
+  </div>
+</main>

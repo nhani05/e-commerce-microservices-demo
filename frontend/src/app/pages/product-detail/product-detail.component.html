@@ -1,0 +1,425 @@
+<main class="cps-home-main">
+  @if (toast) {
+    <div class="cps-toast" role="status">{{ toast }}</div>
+  }
+
+  <div class="cps-container">
+    @if (loading) {
+      <div class="cps-white-card" style="text-align: center; padding: 48px; margin-top: 20px;">
+        <p>Đang tải dữ liệu sản phẩm và tồn kho chi nhánh CellphoneS...</p>
+      </div>
+    } @else if (error || !product) {
+      <div class="cps-white-card" style="text-align: center; padding: 48px; margin-top: 20px;">
+        <h3>{{ error || 'Không tìm thấy sản phẩm' }}</h3>
+        <a routerLink="/" class="cps-btn-red">Về trang chủ CellphoneS</a>
+      </div>
+    } @else {
+      <!-- BREADCRUMB CHUẨN CELLPHONES -->
+      <nav class="cps-breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/">🏠 Trang chủ</a><span>›</span>
+        <a routerLink="/">Điện thoại</a><span>›</span>
+        <span>{{ product.brand }}</span><span>›</span>
+        <strong>{{ product.name }}</strong>
+      </nav>
+
+      <!-- THANH TIÊU ĐỀ SẢN PHẨM -->
+      <div class="cps-pdp-title-bar">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <h1>{{ product.name }}</h1>
+          <span class="cps-stars">
+            ★★★★★ {{ (product.averageRating || 5) | number:'1.1-1' }}
+            <small>({{ reviews.length }} đánh giá)</small>
+          </span>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button
+            type="button"
+            class="micro-btn"
+            [class.compared]="cpsState.isInCompare(product.skuCode)"
+            (click)="cpsState.toggleCompare(product)">
+            {{ cpsState.isInCompare(product.skuCode) ? '✓ Đang so sánh' : '+ So sánh' }}
+          </button>
+          <button
+            type="button"
+            class="micro-btn"
+            [class.liked]="cpsState.isWishlisted(product.skuCode)"
+            (click)="cpsState.toggleWishlist(product.skuCode)">
+            {{ cpsState.isWishlisted(product.skuCode) ? '♥ Đã yêu thích' : '♡ Yêu thích' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- KHỐI CHÍNH 2 CỘT CELLPHONES -->
+      <section class="cps-pdp-grid">
+        <!-- CỘT TRÁI: KHUNG TÍNH NĂNG NỔI BẬT + CAM KẾT + CỬA HÀNG SẴN HÀNG -->
+        <div>
+          <div class="cps-pdp-gallery-box">
+            <div class="cps-pdp-photo-frame">
+              @if (product.imageUrl) {
+                <img [src]="product.imageUrl" [alt]="product.name">
+              } @else {
+                <div class="cps-device-graphic" [ngClass]="brandGraphicClass(product.brand)" style="transform: scale(1.18);">
+                  <span class="cps-device-notch"></span>
+                  <span class="cps-device-cam"></span>
+                  <span class="cps-device-brand">{{ product.brand }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="cps-pdp-highlights">
+              <h3>✨ TÍNH NĂNG NỔI BẬT</h3>
+              <ul>
+                @if (product.screenSize) { <li>Màn hình: {{ product.screenSize }}</li> }
+                @if (product.chipset) { <li>Hiệu năng vượt trội với {{ product.chipset }}</li> }
+                @if (product.camera) { <li>Nhiếp ảnh chuyên nghiệp: {{ product.camera }}</li> }
+                @if (product.battery) { <li>Năng lượng bền bỉ: {{ product.battery }}</li> }
+                <li>{{ product.description }}</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="cps-policy-boxes">
+            <div class="cps-policy-item">
+              <span>🔄</span>
+              <span><strong>1 đổi 1 trong 30 ngày</strong> nếu có lỗi phần cứng từ nhà sản xuất.</span>
+            </div>
+            <div class="cps-policy-item">
+              <span>🛡️</span>
+              <span>Bảo hành chính hãng <strong>{{ product.warrantyMonths || 12 }} tháng</strong> tại trung tâm bảo hành ủy quyền.</span>
+            </div>
+            <div class="cps-policy-item">
+              <span>📦</span>
+              <span>Nguyên hộp đầy đủ phụ kiện chuẩn NSX: Máy, cáp sạc, que lấy SIM, sách HDSD.</span>
+            </div>
+            <div class="cps-policy-item">
+              <span>🧾</span>
+              <span>Giá sản phẩm <strong>đã bao gồm thuế VAT</strong>, hỗ trợ xuất hóa đơn eVAT doanh nghiệp.</span>
+            </div>
+          </div>
+
+          <!-- CỬA HÀNG HIỆN CÓ HÀNG TẠI TỈNH/THÀNH ĐANG CHỌN -->
+          <div class="cps-white-card" style="margin-top: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 13.5px;">📍 Chi nhánh tại {{ cpsState.selectedCity() }}</strong>
+              @if (inventory && inventory.quantity > 0) {
+                <span class="cps-badge st-delivered">Còn {{ inventory.quantity }} máy sẵn giao ngay</span>
+              } @else if (inventory && inventory.quantity <= 0) {
+                <span class="cps-badge st-cancelled">Tạm hết hàng tại kho</span>
+              }
+            </div>
+            <ul style="margin: 0; padding-left: 18px; font-size: 12.5px; color: #374151; line-height: 1.7;">
+              @for (st of cpsState.storesByCity[cpsState.selectedCity()]; track st) {
+                <li>{{ st }} — <strong class="text-red">📞 1800.2097</strong></li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: CHỌN PHIÊN BẢN, THU CŨ LÊN ĐỜI, KHUYẾN MÃI, BẢO HÀNH MỞ RỘNG & MUA/TRẢ GÓP -->
+        <div class="cps-pdp-buy-col">
+          @if (relatedVariants.length > 1) {
+            <div class="cps-variant-group">
+              <label>Các dòng máy {{ product.brand }} cùng phân khúc</label>
+              <div class="cps-variant-options">
+                @for (v of relatedVariants; track v.skuCode) {
+                  <a
+                    class="cps-variant-pill"
+                    [class.selected]="v.skuCode === product.skuCode"
+                    [routerLink]="['/product', v.id || v.skuCode]">
+                    <strong>{{ v.storage }} · {{ v.color }}</strong>
+                    <span>{{ v.price | vnd }}</span>
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- CHUYỂN CHẾ ĐỘ GIÁ MUA THẲNG VS THU CŨ LÊN ĐỜI -->
+          <div class="cps-mode-price-tabs">
+            <button
+              type="button"
+              class="cps-mode-tab"
+              [class.active]="pricingTab === 'DIRECT'"
+              (click)="pricingTab = 'DIRECT'">
+              <small>Giá mua ngay ưu đãi</small>
+              <strong>{{ product.price | vnd }}</strong>
+              @if (product.originalPrice && product.originalPrice > product.price) {
+                <small style="text-decoration: line-through;">{{ product.originalPrice | vnd }}</small>
+              }
+            </button>
+
+            <button
+              type="button"
+              class="cps-mode-tab"
+              [class.active]="pricingTab === 'TRADE_IN'"
+              (click)="pricingTab = 'TRADE_IN'">
+              <small>🔄 Giá Thu cũ lên đời chỉ từ</small>
+              <strong>{{ tradeInPayDifference | vnd }}</strong>
+              <small class="text-red">Trợ giá thêm {{ tradeInSubsidyAmount | vnd }}</small>
+            </button>
+          </div>
+
+          <!-- HỘP ĐỊNH GIÁ THU CŨ ĐỔI MỚI TRỰC TUYẾN -->
+          @if (pricingTab === 'TRADE_IN') {
+            <div class="cps-tradein-panel">
+              <h4>🔄 Định giá nhanh Thu cũ Đổi mới tại CellphoneS</h4>
+              <div class="cps-field" style="margin-bottom: 4px;">
+                <span>1. Chọn dòng máy cũ bạn đang sử dụng</span>
+                <select [(ngModel)]="selectedOldDeviceIndex">
+                  @for (d of oldDevices; track d.name; let i = $index) {
+                    <option [ngValue]="i">{{ d.name }} (Thu tối đa {{ d.baseValue | vnd }})</option>
+                  }
+                </select>
+              </div>
+              <div class="cps-field" style="margin-bottom: 4px;">
+                <span>2. Tình trạng ngoại hình & pin máy cũ</span>
+                <select [(ngModel)]="selectedConditionIndex">
+                  @for (c of deviceConditions; track c.label; let j = $index) {
+                    <option [ngValue]="j">{{ c.label }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="tradein-result">
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Giá thu máy cũ dự kiến:</span>
+                  <strong>{{ oldDeviceTradePrice | vnd }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: var(--cps-green);">
+                  <span>CellphoneS trợ giá lên đời thêm:</span>
+                  <strong>+{{ tradeInSubsidyAmount | vnd }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; border-top: 1px dashed #fca5a5; padding-top: 6px; margin-top: 4px;">
+                  <strong>Số tiền cần bù dự kiến:</strong>
+                  <strong class="text-red">{{ tradeInPayDifference | vnd }}</strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="cps-btn-red full"
+                [disabled]="inventory !== null && inventory.quantity <= 0"
+                (click)="buyWithTradeIn()">
+                Đăng ký Thu cũ Lên đời ngay →
+              </button>
+            </div>
+          }
+
+          <!-- HỘP KHUYẾN MÃI ĐẶC TRƯNG CELLPHONES -->
+          <div class="cps-promo-box">
+            <div class="cps-promo-box-head">🎁 Khuyến mãi & Ưu đãi Smember</div>
+            <ul class="cps-promo-list">
+              @for (pr of (product.promotions && product.promotions.length ? product.promotions : ['Trả góp 0% lãi suất', 'Giao nhanh 2h miễn phí']); track pr; let idx = $index) {
+                <li>
+                  <span class="promo-idx">{{ idx + 1 }}</span>
+                  <span>{{ pr }}</span>
+                </li>
+              }
+              <li>
+                <span class="promo-idx">★</span>
+                <span>
+                  Tài khoản hạng <strong>{{ sessionService.smemberTier() }}</strong> của bạn được giảm trực tiếp thêm
+                  <strong class="text-red">{{ sessionService.smemberDiscountFor(product.price) | vnd }}</strong> ở bước Thanh toán!
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- GÓI BẢO HÀNH MỞ RỘNG VIP CELLPHONES -->
+          <div class="cps-warranty-box">
+            <h4>🛡️ Chọn gói Bảo hành mở rộng CellphoneS (Tùy chọn)</h4>
+            <div class="warranty-options">
+              @for (wp of warrantyPackages; track wp.id) {
+                <label class="warranty-opt" [class.selected]="selectedWarrantyId === wp.id">
+                  <div style="display: flex; gap: 8px; align-items: start;">
+                    <input type="radio" name="warrantyPkg" [value]="wp.id" [(ngModel)]="selectedWarrantyId">
+                    <div>
+                      <strong>{{ wp.name }}</strong>
+                      <div style="color: var(--cps-muted); font-size: 11px;">{{ wp.desc }}</div>
+                    </div>
+                  </div>
+                  <strong class="text-red" style="white-space: nowrap;">
+                    {{ wp.fee === 0 ? 'Miễn phí' : ('+' + (wp.fee | vnd)) }}
+                  </strong>
+                </label>
+              }
+            </div>
+          </div>
+
+          <!-- CỤM 4 NÚT MUA NGAY & TRẢ GÓP 0% KINH ĐIỂN CỦA CELLPHONES -->
+          <div class="cps-cta-main-row">
+            <button
+              type="button"
+              class="cps-buy-main"
+              [disabled]="inventory !== null && inventory.quantity <= 0"
+              (click)="buyNowStandard()">
+              <span>{{ inventory !== null && inventory.quantity <= 0 ? 'TẠM HẾT HÀNG' : 'MUA NGAY' }}</span>
+              <small>(Giao nhanh từ 2 giờ hoặc nhận tại cửa hàng)</small>
+            </button>
+
+            <button
+              type="button"
+              class="cps-add-cart-box"
+              [disabled]="inventory !== null && inventory.quantity <= 0"
+              (click)="addToCart()">
+              <span style="font-size: 20px;">🛒+</span>
+              <span>Thêm vào giỏ</span>
+            </button>
+          </div>
+
+          <div class="cps-cta-sub-row">
+            <button
+              type="button"
+              class="cps-btn-blue"
+              [disabled]="inventory !== null && inventory.quantity <= 0"
+              (click)="showInstallmentPanel = !showInstallmentPanel">
+              <span>TRẢ GÓP 0%</span>
+              <small>Trả trước chỉ từ {{ downPaymentAmount() | vnd }}</small>
+            </button>
+
+            <button
+              type="button"
+              class="cps-btn-blue"
+              [disabled]="inventory !== null && inventory.quantity <= 0"
+              (click)="buyWithInstallment(6)">
+              <span>TRẢ GÓP 0% QUA THẺ</span>
+              <small>Visa, Mastercard, JCB, Amex</small>
+            </button>
+          </div>
+
+          <!-- BẢNG TÍNH TRẢ GÓP 0% 3 / 6 / 12 THÁNG -->
+          @if (showInstallmentPanel) {
+            <div class="cps-installment-calc">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h4>💳 Bảng tính Trả góp 0% lãi suất</h4>
+                <select [(ngModel)]="downPaymentPercent" style="padding: 4px 8px; border-radius: 6px; border: 1px solid #bfdbfe; font-size: 12px;">
+                  <option [ngValue]="0">Trả trước 0% (0₫)</option>
+                  <option [ngValue]="20">Trả trước 20% ({{ downPaymentAmount() | vnd }})</option>
+                  <option [ngValue]="30">Trả trước 30% ({{ downPaymentAmount() | vnd }})</option>
+                  <option [ngValue]="50">Trả trước 50% ({{ downPaymentAmount() | vnd }})</option>
+                </select>
+              </div>
+
+              <div class="inst-grid">
+                @for (m of [3, 6, 12]; track m) {
+                  <div
+                    class="inst-card"
+                    [class.selected]="selectedInstallmentMonths === m"
+                    (click)="selectedInstallmentMonths = m">
+                    <span>Kỳ hạn <strong>{{ m }} tháng</strong></span>
+                    <strong>{{ monthlyInstallment(m) | vnd }}/tháng</strong>
+                    <small style="color: #059669;">Lãi suất 0%</small>
+                  </div>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="cps-btn-blue"
+                style="width: 100%; margin-top: 10px;"
+                (click)="buyWithInstallment(selectedInstallmentMonths)">
+                Chọn gói Trả góp 0% kỳ hạn {{ selectedInstallmentMonths }} tháng →
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- KHỐI DƯỚI 2 CỘT: ĐÁNH GIÁ & NHẬN XÉT + BẢNG THÔNG SỐ KỸ THUẬT -->
+      <section class="cps-two-col">
+        <div class="cps-white-card">
+          <h2>Đánh giá & Nhận xét {{ product.name }}</h2>
+
+          <div class="cps-rating-summary">
+            <div class="cps-rating-big">
+              <strong>{{ (product.averageRating || 5) | number:'1.1-1' }}/5</strong>
+              <span>★★★★★</span>
+              <small style="color: var(--cps-muted); font-size: 12px;">{{ reviews.length }} lượt đánh giá</small>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button type="button" class="cps-chip-toggle" [class.active]="starFilter === 0" (click)="starFilter = 0">Tất cả</button>
+              @for (st of [5, 4, 3, 2, 1]; track st) {
+                <button type="button" class="cps-chip-toggle" [class.active]="starFilter === st" (click)="starFilter = st">
+                  {{ st }} ★
+                </button>
+              }
+            </div>
+          </div>
+
+          <form (ngSubmit)="submitReview()" style="background: #f9fafb; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px;">
+              <span>Gửi đánh giá từ <strong>{{ sessionService.fullName() }} ({{ sessionService.smemberTier() }})</strong></span>
+              <div>
+                @for (s of [1, 2, 3, 4, 5]; track s) {
+                  <button
+                    type="button"
+                    (click)="ratingInput = s"
+                    style="border: 0; background: none; font-size: 20px;"
+                    [style.color]="s <= ratingInput ? '#f59e0b' : '#d1d5db'">
+                    ★
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="cps-field" style="margin-bottom: 8px;">
+              <textarea
+                rows="3"
+                [(ngModel)]="commentInput"
+                name="commentInput"
+                placeholder="Mời bạn chia sẻ cảm nhận thực tế về pin, màn hình, camera, dịch vụ giao hàng CellphoneS..."></textarea>
+            </div>
+            @if (reviewError) {
+              <p class="text-red" style="font-size: 12px; margin: 0 0 8px;">{{ reviewError }}</p>
+            }
+            <button type="submit" class="cps-btn-red" [disabled]="submittingReview">
+              {{ submittingReview ? 'Đang gửi...' : 'Gửi đánh giá' }}
+            </button>
+          </form>
+
+          @if (filteredReviews.length === 0) {
+            <p style="color: var(--cps-muted); font-size: 13px;">Chưa có nhận xét nào ở mức sao này.</p>
+          } @else {
+            @for (rev of filteredReviews; track rev.id) {
+              <article class="cps-review-item">
+                <div class="cps-review-head">
+                  <div>
+                    <strong>{{ rev.customerName }}</strong>
+                    <span class="cps-badge-bought">✓ Đã mua tại CellphoneS</span>
+                  </div>
+                  <span class="cps-stars">
+                    @for (_ of starsArray(rev.rating); track $index) { ★ }
+                  </span>
+                </div>
+                <p style="margin: 6px 0; color: #374151; line-height: 1.55;">{{ rev.comment }}</p>
+                <div style="display: flex; justify-content: space-between; color: var(--cps-muted); font-size: 11.5px;">
+                  <span>🕒 {{ rev.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  @if (sessionService.isAdminMode()) {
+                    <button type="button" class="cps-del-btn" (click)="deleteReview(rev.id)">Xóa (Admin)</button>
+                  }
+                </div>
+              </article>
+            }
+          }
+        </div>
+
+        <!-- CỘT PHẢI DƯỚI: THÔNG SỐ KỸ THUẬT ZEBRA -->
+        <div class="cps-white-card">
+          <h3>Thông số kỹ thuật</h3>
+          <dl class="cps-spec-zebra" style="margin: 0;">
+            <div><dt>Kích thước màn hình</dt><dd>{{ product.screenSize || 'OLED 120Hz' }}</dd></div>
+            <div><dt>Chipset</dt><dd>{{ product.chipset || 'Flagship SoC' }}</dd></div>
+            <div><dt>Dung lượng RAM</dt><dd>{{ product.ram || '8GB' }}</dd></div>
+            <div><dt>Bộ nhớ trong</dt><dd>{{ product.storage || '256GB' }}</dd></div>
+            <div><dt>Camera sau</dt><dd>{{ product.camera || 'Chống rung quang học OIS' }}</dd></div>
+            <div><dt>Pin & Công nghệ sạc</dt><dd>{{ product.battery || '5000 mAh · Sạc nhanh' }}</dd></div>
+            <div><dt>Hệ điều hành</dt><dd>{{ product.os || 'Phiên bản mới nhất' }}</dd></div>
+            <div><dt>Phiên bản màu</dt><dd>{{ product.color }}</dd></div>
+            <div><dt>Thời hạn bảo hành</dt><dd>{{ product.warrantyMonths || 12 }} tháng chính hãng</dd></div>
+            <div><dt>Mã hàng hóa (SKU)</dt><dd><code>{{ product.skuCode }}</code></dd></div>
+          </dl>
+        </div>
+      </section>
+    }
+  </div>
+</main>

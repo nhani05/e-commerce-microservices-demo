@@ -1,0 +1,309 @@
+<main class="cps-container cps-checkout-wrap">
+  <div style="margin-bottom: 12px;">
+    <a routerLink="/" style="font-size: 13px; font-weight: 700; color: var(--cps-red);">← Chọn thêm sản phẩm khác</a>
+  </div>
+
+  @if (placedOrder) {
+    <section class="cps-white-card" style="text-align: center; padding: 32px;">
+      <div style="width: 56px; height: 56px; border-radius: 50%; background: #d1fae5; color: #047857; font-size: 28px; display: grid; place-items: center; margin: 0 auto 12px;">✓</div>
+      <span class="cps-badge st-delivered">ĐẶT HÀNG THÀNH CÔNG · ĐÃ GIỮ MÁY TẠI KHO</span>
+      <h1 style="font-size: 24px; margin: 12px 0 6px;">Mã đơn hàng CellphoneS: <span class="text-red">#{{ placedOrder.orderNumber }}</span></h1>
+      <p style="color: var(--cps-muted); font-size: 13.5px; max-width: 560px; margin: 0 auto 20px;">
+        Hệ thống đã trừ tồn kho và gửi email xác nhận điện tử qua Kafka tới <strong>{{ placedOrder.customerEmail }}</strong>.
+      </p>
+
+      <div style="text-align: left; background: #f9fafb; border-radius: 12px; padding: 16px; display: grid; gap: 8px; font-size: 13px; margin-bottom: 20px;">
+        <div><strong>Khách hàng:</strong> {{ placedOrder.customerName }} ({{ placedOrder.smemberTier }}) · {{ placedOrder.customerPhone }}</div>
+        <div>
+          <strong>Hình thức nhận máy:</strong>
+          @if (placedOrder.deliveryType === 'STORE_PICKUP') {
+            🏪 Nhận trực tiếp tại cửa hàng ({{ placedOrder.pickupStore || placedOrder.shippingAddress }})
+          } @else if (placedOrder.deliveryType === 'FAST_2H') {
+            ⚡ Giao siêu tốc 2 giờ tới: {{ placedOrder.shippingAddress }}
+          } @else {
+            🚚 Giao tận nơi miễn phí tới: {{ placedOrder.shippingAddress }}
+          }
+        </div>
+        @if (placedOrder.paymentPlan === 'INSTALLMENT_0') {
+          <div><strong>Gói thanh toán:</strong> 💳 Trả góp 0% lãi suất kỳ hạn {{ placedOrder.installmentMonths }} tháng</div>
+        } @else {
+          <div><strong>Thanh toán:</strong> {{ placedOrder.paymentMethod }} ({{ placedOrder.paymentStatus }})</div>
+        }
+        @if (placedOrder.warrantyPackage) {
+          <div><strong>Gói bảo hành mở rộng:</strong> 🛡️ {{ placedOrder.warrantyPackage }} (+{{ placedOrder.warrantyFee | vnd }})</div>
+        }
+        @if (placedOrder.tradeInDevice) {
+          <div class="text-green"><strong>Đăng ký Thu cũ đổi mới:</strong> 🔄 {{ placedOrder.tradeInDevice }} (Dự kiến trợ giá & thu: {{ placedOrder.tradeInEstimate | vnd }})</div>
+        }
+        <div style="font-size: 15px; padding-top: 8px; border-top: 1px solid var(--cps-line);">
+          <strong>Tổng thanh toán đơn hàng: <span class="text-red">{{ placedOrder.totalAmount | vnd }}</span></strong>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+        <a routerLink="/orders" class="cps-btn-red">Tra cứu tiến trình đơn hàng →</a>
+        <a href="http://localhost:8025" target="_blank" rel="noreferrer" class="cps-btn-outline">Mở Mailpit xem email ↗</a>
+      </div>
+    </section>
+  } @else if (cartService.items().length === 0) {
+    <div class="cps-white-card" style="text-align: center; padding: 48px;">
+      <h3>Giỏ hàng của bạn đang trống</h3>
+      <p style="color: var(--cps-muted); font-size: 13px;">Hãy thêm sản phẩm trước khi tiến hành đặt hàng.</p>
+      <a routerLink="/" class="cps-btn-red">Quay lại trang chủ CellphoneS</a>
+    </div>
+  } @else {
+    <!-- THANH 2 BƯỚC CHUẨN CELLPHONES: 1. THÔNG TIN -> 2. THANH TOÁN -->
+    <div class="cps-stepper-header">
+      <button type="button" class="cps-step-tab" [class.active]="step === 1" (click)="step = 1" style="border-top: 0; border-left: 0; border-right: 0;">
+        1. THÔNG TIN NHẬN HÀNG
+      </button>
+      <button type="button" class="cps-step-tab" [class.active]="step === 2" (click)="goToStep2()" style="border-top: 0; border-left: 0; border-right: 0;">
+        2. THANH TOÁN & ƯU ĐÃI
+      </button>
+    </div>
+
+    <!-- DANH SÁCH MÁY TRONG ĐƠN -->
+    <section class="cps-white-card" style="margin-bottom: 14px;">
+      @for (item of cartService.items(); track item.product.skuCode) {
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+          <div>
+            <strong style="font-size: 14px;">{{ item.product.name }}</strong>
+            <div style="color: var(--cps-muted); font-size: 12px;">Phiên bản: {{ item.product.storage }} · {{ item.product.color }} · SL: {{ item.quantity }}</div>
+          </div>
+          <strong class="text-red" style="font-size: 15px;">{{ item.product.price * item.quantity | vnd }}</strong>
+        </div>
+      }
+      @if (tradeInDevice) {
+        <div style="margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #ecfdf5; color: #047857; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center;">
+          <span>🔄 Kèm yêu cầu <strong>Thu cũ lên đời</strong>: {{ tradeInDevice }} (Dự kiến thu & trợ giá ~{{ tradeInEstimate | vnd }} khi thẩm định tại shop)</span>
+          <button type="button" class="cps-del-btn" (click)="tradeInDevice = ''; tradeInEstimate = 0">Bỏ</button>
+        </div>
+      }
+    </section>
+
+    @if (errorMsg) {
+      <div class="cps-white-card" style="border-left: 4px solid var(--cps-red); margin-bottom: 14px; color: var(--cps-red); font-weight: 700; font-size: 13px;">
+        {{ errorMsg }}
+      </div>
+    }
+
+    <!-- BƯỚC 1: THÔNG TIN KHÁCH HÀNG & HÌNH THỨC NHẬN HÀNG CELLPHONES -->
+    @if (step === 1) {
+      <section class="cps-white-card" style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <h3 style="margin: 0;">Thông tin khách hàng Smember</h3>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            @for (acc of sessionService.profiles(); track acc.email) {
+              <button
+                type="button"
+                class="cps-voucher-pill"
+                [class.active]="email === acc.email"
+                (click)="fillFromProfile(acc)">
+                {{ acc.lastName }} {{ acc.firstName }} ({{ acc.memberTier || acc.role }})
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="cps-form-grid">
+          <label class="cps-field"><span>HỌ & TÊN ĐỆM *</span><input [(ngModel)]="lastName" placeholder="Nguyễn"></label>
+          <label class="cps-field"><span>TÊN *</span><input [(ngModel)]="firstName" placeholder="Minh"></label>
+          <label class="cps-field"><span>SỐ ĐIỆN THOẠI *</span><input [(ngModel)]="phone" placeholder="0901234567"></label>
+          <label class="cps-field"><span>EMAIL NHẬN HÓA ĐƠN VAT & MAILPIT *</span><input type="email" [(ngModel)]="email" placeholder="ban@example.com"></label>
+        </div>
+      </section>
+
+      <section class="cps-white-card">
+        <h3>Thông tin nhận hàng</h3>
+        <div class="cps-delivery-tabs">
+          <label class="cps-radio-card" [class.selected]="deliveryMode !== 'STORE_PICKUP'">
+            <input type="radio" name="delivTab" [checked]="deliveryMode !== 'STORE_PICKUP'" (change)="deliveryMode = 'FAST_2H'">
+            <div>
+              <strong>🚚 Giao hàng tận nơi</strong>
+              <div style="color: var(--cps-muted); font-size: 12px;">Hỗ trợ giao nhanh 2h nội thành miễn phí</div>
+            </div>
+          </label>
+
+          <label class="cps-radio-card" [class.selected]="deliveryMode === 'STORE_PICKUP'">
+            <input type="radio" name="delivTab" [checked]="deliveryMode === 'STORE_PICKUP'" (change)="deliveryMode = 'STORE_PICKUP'">
+            <div>
+              <strong>🏪 Nhận tại cửa hàng CellphoneS</strong>
+              <div style="color: var(--cps-muted); font-size: 12px;">Giữ máy tại shop 24h, kỹ thuật viên hỗ trợ cài đặt</div>
+            </div>
+          </label>
+        </div>
+
+        @if (deliveryMode === 'STORE_PICKUP') {
+          <div class="cps-form-grid">
+            <label class="cps-field">
+              <span>TỈNH / THÀNH PHỐ</span>
+              <select [ngModel]="pickupCity" (ngModelChange)="onCityChange($event)">
+                <option value="Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                <option value="Hà Nội">Hà Nội</option>
+                <option value="Đà Nẵng">Đà Nẵng</option>
+              </select>
+            </label>
+            <label class="cps-field">
+              <span>CHỌN CHI NHÁNH CỬA HÀNG GIỮ MÁY</span>
+              <select [(ngModel)]="pickupStore">
+                @for (st of cpsState.storesByCity[pickupCity]; track st) {
+                  <option [value]="st">{{ st }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        } @else {
+          <div class="cps-delivery-tabs" style="margin-bottom: 12px;">
+            <label class="cps-radio-card" [class.selected]="deliveryMode === 'FAST_2H'">
+              <input type="radio" name="speedMode" value="FAST_2H" [(ngModel)]="deliveryMode">
+              <div><strong>⚡ Giao nhanh 2 giờ (Miễn phí)</strong><div style="font-size: 11px; color: var(--cps-green);">Nhận máy ngay trong hôm nay</div></div>
+            </label>
+            <label class="cps-radio-card" [class.selected]="deliveryMode === 'HOME_DELIVERY'">
+              <input type="radio" name="speedMode" value="HOME_DELIVERY" [(ngModel)]="deliveryMode">
+              <div><strong>📦 Giao tiêu chuẩn (Miễn phí)</strong><div style="font-size: 11px; color: var(--cps-muted);">Giao hành chính 1 - 2 ngày</div></div>
+            </label>
+          </div>
+
+          <label class="cps-field">
+            <span>ĐỊA CHỈ GIAO HÀNG CHI TIẾT *</span>
+            <input [(ngModel)]="shippingAddress" placeholder="Số nhà, tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố">
+          </label>
+        }
+
+        <label class="cps-field">
+          <span>GHI CHÚ KHÁC (NẾU CÓ)</span>
+          <input [(ngModel)]="note" placeholder="Ví dụ: Xuất hóa đơn công ty, gọi trước khi giao 15 phút...">
+        </label>
+      </section>
+
+      <div class="cps-sticky-bottom-bar">
+        <div>
+          <div style="font-size: 12px; color: var(--cps-muted);">Tạm tính ({{ sessionService.smemberTier() }} đã giảm {{ smemberDiscount | vnd }}):</div>
+          <strong class="text-red" style="font-size: 20px;">{{ finalTotal | vnd }}</strong>
+        </div>
+        <button type="button" class="cps-btn-red" style="min-height: 46px; padding: 0 28px;" (click)="goToStep2()">
+          Tiếp tục sang Bước 2: Thanh toán →
+        </button>
+      </div>
+    }
+
+    <!-- BƯỚC 2: VOUCHER, GÓI BẢO HÀNH VIP, TRẢ GÓP 0% & PHƯƠNG THỨC THANH TOÁN -->
+    @if (step === 2) {
+      <section class="cps-white-card" style="margin-bottom: 14px;">
+        <h3>🎟️ Mã giảm giá & Đặc quyền Smember</h3>
+        <div class="cps-chip-row">
+          @for (v of vouchers; track v.code) {
+            <button
+              type="button"
+              class="cps-voucher-pill"
+              [class.active]="voucherInput === v.code"
+              (click)="applyVoucher(v.code)">
+              {{ v.code }} — {{ v.description }}
+            </button>
+          }
+        </div>
+        <div class="cps-input-group" style="margin-top: 8px;">
+          <input [(ngModel)]="voucherInput" placeholder="Nhập mã giảm giá CellphoneS..." (keyup.enter)="applyVoucher()">
+          <button type="button" (click)="applyVoucher()">Áp dụng</button>
+        </div>
+        @if (voucherResult) {
+          <p class="cps-voucher-status" [class.ok]="voucherResult.valid" [class.err]="!voucherResult.valid">
+            {{ voucherResult.message }}
+          </p>
+        }
+      </section>
+
+      <section class="cps-white-card" style="margin-bottom: 14px;">
+        <h3>🛡️ Gói bảo hành mở rộng CellphoneS</h3>
+        <div class="warranty-options">
+          @for (wc of warrantyChoices; track wc.name) {
+            <label class="warranty-opt" [class.selected]="warrantyPackage === wc.name" (click)="selectWarranty(wc)">
+              <span>
+                <input type="radio" name="chkWarranty" [checked]="warrantyPackage === wc.name">
+                <strong> {{ wc.name }}</strong>
+              </span>
+              <strong class="text-red">{{ wc.fee === 0 ? '0₫' : ('+' + (wc.fee | vnd)) }}</strong>
+            </label>
+          }
+        </div>
+      </section>
+
+      <section class="cps-white-card" style="margin-bottom: 14px;">
+        <h3>💳 Chọn kế hoạch & Phương thức thanh toán</h3>
+
+        <div class="cps-delivery-tabs">
+          <label class="cps-radio-card" [class.selected]="paymentPlan === 'FULL'">
+            <input type="radio" name="pPlan" value="FULL" [(ngModel)]="paymentPlan">
+            <div>
+              <strong>Thanh toán 100% giá trị đơn</strong>
+              <div style="font-size: 12px; color: var(--cps-muted);">Nhận đủ ưu đãi Voucher + Chiết khấu Smember</div>
+            </div>
+          </label>
+          <label class="cps-radio-card" [class.selected]="paymentPlan === 'INSTALLMENT_0'">
+            <input type="radio" name="pPlan" value="INSTALLMENT_0" [(ngModel)]="paymentPlan">
+            <div>
+              <strong>Trả góp 0% lãi suất</strong>
+              <div style="font-size: 12px; color: #1d4ed8;">Chỉ khoảng {{ monthlyPay | vnd }}/tháng</div>
+            </div>
+          </label>
+        </div>
+
+        @if (paymentPlan === 'INSTALLMENT_0') {
+          <div class="inst-grid" style="margin-bottom: 14px;">
+            @for (m of [3, 6, 12]; track m) {
+              <div class="inst-card" [class.selected]="installmentMonths === m" (click)="installmentMonths = m">
+                <span>Kỳ hạn {{ m }} tháng</span>
+                <strong>{{ (finalTotal / m) | vnd }}/tháng</strong>
+                <small style="color: var(--cps-green);">Lãi suất 0%</small>
+              </div>
+            }
+          </div>
+        }
+
+        <div style="display: grid; gap: 8px;">
+          @for (pm of paymentMethods; track pm.id) {
+            <label class="cps-radio-card" [class.selected]="paymentMethod === pm.id">
+              <input type="radio" name="pMethod" [value]="pm.id" [(ngModel)]="paymentMethod">
+              <div>
+                <strong>{{ pm.icon }} {{ pm.label }}</strong>
+                <div style="font-size: 12px; color: var(--cps-muted);">{{ pm.desc }}</div>
+              </div>
+            </label>
+          }
+        </div>
+      </section>
+
+      <!-- CHI TIẾT TỔNG TIỀN -->
+      <section class="cps-white-card">
+        <div class="cps-sum-row"><span>Số lượng sản phẩm</span><strong>{{ cartService.totalItems() }} máy</strong></div>
+        <div class="cps-sum-row"><span>Tiền hàng (Tạm tính)</span><strong>{{ cartService.subtotal() | vnd }}</strong></div>
+        <div class="cps-sum-row"><span>Phí vận chuyển</span><strong class="text-green">Miễn phí</strong></div>
+        @if (warrantyFee > 0) {
+          <div class="cps-sum-row"><span>{{ warrantyPackage }}</span><strong>+{{ warrantyFee | vnd }}</strong></div>
+        }
+        @if (smemberDiscount > 0) {
+          <div class="cps-sum-row green"><span>Chiết khấu hạng {{ sessionService.smemberTier() }}</span><strong>-{{ smemberDiscount | vnd }}</strong></div>
+        }
+        @if (voucherDiscount > 0) {
+          <div class="cps-sum-row green"><span>Mã giảm giá ({{ voucherResult?.code }})</span><strong>-{{ voucherDiscount | vnd }}</strong></div>
+        }
+        <div class="cps-sum-row total" style="font-size: 17px;">
+          <span>Tổng tiền thanh toán (Đã gồm VAT)</span>
+          <strong class="text-red">{{ finalTotal | vnd }}</strong>
+        </div>
+      </section>
+
+      <div class="cps-sticky-bottom-bar">
+        <button type="button" class="cps-btn-outline" (click)="step = 1">← Quay lại Bước 1</button>
+        <button
+          type="button"
+          class="cps-btn-red"
+          style="min-height: 48px; padding: 0 32px; font-size: 15px;"
+          [disabled]="submitting"
+          (click)="submitOrder()">
+          {{ submitting ? 'Đang xử lý đơn & giữ kho...' : 'XÁC NHẬN ĐẶT HÀNG NGAY' }}
+        </button>
+      </div>
+    }
+  }
+</main>

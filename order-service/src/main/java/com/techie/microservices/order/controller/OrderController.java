@@ -1,23 +1,16 @@
 package com.techie.microservices.order.controller;
 
-import com.techie.microservices.order.dto.OrderRequest;
-import com.techie.microservices.order.model.Order;
+import com.techie.microservices.order.dto.*;
 import com.techie.microservices.order.service.OrderService;
-import groovy.util.logging.Slf4j;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import io.github.resilience4j.retry.annotation.Retry;
-import io.github.resilience4j.timelimiter.annotation.TimeLimiter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/order")
 @RequiredArgsConstructor
-@Slf4j
 public class OrderController {
 
     private final OrderService orderService;
@@ -29,13 +22,39 @@ public class OrderController {
         return "Order Placed Successfully";
     }
 
-    @GetMapping
-    @ResponseStatus(HttpStatus.OK)
-    public List<Order> getAllOrders() {
-        return orderService.getAllOrders();
+    @PostMapping("/checkout")
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse checkout(@RequestBody CheckoutRequest checkoutRequest) {
+        return orderService.checkout(checkoutRequest);
     }
 
-    public CompletableFuture<String> fallbackMethod(OrderRequest orderRequest, RuntimeException runtimeException) {
-        return CompletableFuture.supplyAsync(() -> "Oops! Something went wrong, please order after some time!");
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<OrderResponse> getAllOrders(
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String status
+    ) {
+        return orderService.getOrders(email, status);
+    }
+
+    @GetMapping("/stats")
+    @ResponseStatus(HttpStatus.OK)
+    public OrderStatsResponse getOrderStats() {
+        return orderService.getStats();
+    }
+
+    @GetMapping("/{ref}")
+    @ResponseStatus(HttpStatus.OK)
+    public OrderResponse getOrderByRef(@PathVariable String ref) {
+        return orderService.getOrderByRef(ref);
+    }
+
+    @PutMapping("/{id}/status")
+    @ResponseStatus(HttpStatus.OK)
+    public OrderResponse updateOrderStatus(
+            @PathVariable Long id,
+            @RequestBody OrderStatusUpdateRequest request
+    ) {
+        return orderService.updateOrderStatus(id, request);
     }
 }

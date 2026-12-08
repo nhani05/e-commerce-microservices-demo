@@ -1,0 +1,354 @@
+<main class="cps-home-main">
+  @if (toast) {
+    <div class="cps-toast" role="status">{{ toast }}</div>
+  }
+
+  <div class="cps-container">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+      <div>
+        <span class="cps-discount-ribbon">CELLPHONES ERP · ADMIN CONSOLE</span>
+        <h1 style="margin: 6px 0 0; font-size: 24px; font-weight: 900;">Trung tâm Quản trị Hệ thống Bán lẻ</h1>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="cps-btn-outline" (click)="syncCellphonesCatalog()">🔄 Đồng bộ 10 máy mẫu VNĐ</button>
+        <button type="button" class="cps-btn-ghost" (click)="refreshAll()">↻ Làm mới</button>
+        <a routerLink="/" class="cps-btn-red">Xem trang Cửa hàng →</a>
+      </div>
+    </div>
+
+    @if (error) {
+      <div class="cps-white-card text-red" style="border-left: 4px solid var(--cps-red); margin-bottom: 14px; font-weight: 700;">{{ error }}</div>
+    }
+
+    <div class="cps-status-tabs">
+      <button type="button" [class.active]="activeTab === 'stats'" (click)="activeTab = 'stats'">📊 Thống kê & Doanh thu</button>
+      <button type="button" [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">📱 Sản phẩm & Kho ({{ products.length }})</button>
+      <button type="button" [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'">🧾 Duyệt đơn hàng ({{ stats?.pendingOrders || 0 }} chờ)</button>
+      <button type="button" [class.active]="activeTab === 'vouchers'" (click)="activeTab = 'vouchers'">🎟️ Mã giảm giá ({{ vouchers.length }})</button>
+    </div>
+
+    <!-- TAB 1: THỐNG KÊ DOANH THU VNĐ -->
+    @if (activeTab === 'stats') {
+      <section class="cps-kpi-grid">
+        <div class="cps-kpi-card">
+          <small>Tổng doanh thu thực nhận</small>
+          <strong class="text-red">{{ (stats?.totalRevenue || 0) | vnd }}</strong>
+          <span>TB mỗi đơn: {{ (stats?.averageOrderValue || 0) | vnd }}</span>
+        </div>
+        <div class="cps-kpi-card">
+          <small>Tổng đơn hàng toàn hệ thống</small>
+          <strong>{{ stats?.totalOrders || 0 }} đơn</strong>
+          <span>{{ stats?.deliveredOrders || 0 }} hoàn tất · {{ stats?.pendingOrders || 0 }} chờ duyệt</span>
+        </div>
+        <div class="cps-kpi-card">
+          <small>Tổng tồn kho chi nhánh</small>
+          <strong>{{ totalStockUnits }} máy</strong>
+          <span>Trên {{ products.length }} mã SKU đang kinh doanh</span>
+        </div>
+        <div class="cps-kpi-card">
+          <small>Cảnh báo sắp hết / hết kho</small>
+          <strong [class.text-red]="lowOrOutStockCount > 0">{{ lowOrOutStockCount }} mã</strong>
+          <span>Các SKU có tồn kho ≤ 5 máy</span>
+        </div>
+      </section>
+
+      <div class="cps-two-col">
+        <section class="cps-white-card">
+          <h3>Phân bổ tiến độ đơn hàng</h3>
+          <div style="display: grid; gap: 12px;">
+            @for (row of [
+              {label: 'Chờ xác nhận (PENDING)', val: stats?.pendingOrders || 0, color: '#f59e0b'},
+              {label: 'Đã giữ máy / Xác nhận (CONFIRMED)', val: stats?.confirmedOrders || 0, color: '#2563eb'},
+              {label: 'Đang giao nhanh / Chờ nhận (SHIPPING)', val: stats?.shippingOrders || 0, color: '#7c3aed'},
+              {label: 'Đã bàn giao thành công (DELIVERED)', val: stats?.deliveredOrders || 0, color: '#059669'},
+              {label: 'Đã hủy & hoàn kho (CANCELLED)', val: stats?.cancelledOrders || 0, color: '#dc2626'}
+            ]; track row.label) {
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px;">
+                  <span>{{ row.label }}</span><strong>{{ row.val }} đơn</strong>
+                </div>
+                <div style="height: 8px; background: #f3f4f6; border-radius: 99px; overflow: hidden;">
+                  <div [style.width.%]="statusPercent(row.val)" [style.background]="row.color" style="height: 100%;"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="cps-white-card">
+          <h3>🏆 Top điện thoại bán chạy nhất</h3>
+          @if (!stats || stats.topProducts.length === 0) {
+            <p style="color: var(--cps-muted); font-size: 13px;">Chưa có đơn hàng phát sinh doanh thu.</p>
+          } @else {
+            <div style="display: grid; gap: 12px;">
+              @for (tp of stats.topProducts; track tp.skuCode; let i = $index) {
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px;">
+                    <span><strong>#{{ i + 1 }} {{ tp.productName }}</strong> ({{ tp.unitsSold }} máy)</span>
+                    <strong class="text-red">{{ tp.revenue | vnd }}</strong>
+                  </div>
+                  <div style="height: 8px; background: #fee2e2; border-radius: 99px; overflow: hidden;">
+                    <div [style.width.%]="topProductPercent(tp.revenue)" style="height: 100%; background: var(--cps-red);"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
+
+    <!-- TAB 2: QUẢN LÝ SẢN PHẨM & TỒN KHO CHI NHÁNH -->
+    @if (activeTab === 'products') {
+      <section class="cps-white-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+          <input
+            [(ngModel)]="productSearch"
+            placeholder="Tìm theo tên máy, SKU, hãng..."
+            style="height: 40px; min-width: 280px; padding: 0 12px; border: 1px solid var(--cps-line); border-radius: 10px; font-size: 13px;">
+          <button type="button" class="cps-btn-red" (click)="openNewProductForm()">+ Thêm mẫu điện thoại mới</button>
+        </div>
+
+        @if (showProductEditor) {
+          <div style="padding: 18px; border: 2px solid var(--cps-red); border-radius: 12px; background: #fffafa; margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h3 style="margin: 0; color: var(--cps-red);">{{ editingProductId ? 'Chỉnh sửa sản phẩm CellphoneS' : 'Thêm điện thoại chính hãng mới' }}</h3>
+              <button type="button" class="cps-btn-ghost" (click)="showProductEditor = false">Đóng ✕</button>
+            </div>
+
+            <div class="cps-form-grid">
+              <label class="cps-field"><span>TÊN ĐIỆN THOẠI *</span><input [(ngModel)]="productForm.name" placeholder="iPhone 16 Pro Max 256GB | Chính hãng VN/A"></label>
+              <label class="cps-field"><span>MÃ HÀNG SKU *</span><input [(ngModel)]="productForm.skuCode" placeholder="iphone_16_promax_256_natural"></label>
+              <label class="cps-field">
+                <span>HÃNG</span>
+                <select [(ngModel)]="productForm.brand">
+                  <option value="Apple">Apple</option>
+                  <option value="Samsung">Samsung</option>
+                  <option value="Xiaomi">Xiaomi</option>
+                  <option value="OPPO">OPPO</option>
+                  <option value="Google">Google</option>
+                </select>
+              </label>
+              <label class="cps-field"><span>SỐ LƯỢNG TỒN KHO *</span><input type="number" [(ngModel)]="productForm.stockQuantity"></label>
+              <label class="cps-field"><span>GIÁ BÁN ƯU ĐÃI (VNĐ) *</span><input type="number" [(ngModel)]="productForm.price"></label>
+              <label class="cps-field"><span>GIÁ NIÊM YẾT GỐC (VNĐ)</span><input type="number" [(ngModel)]="productForm.originalPrice"></label>
+              <label class="cps-field"><span>TRỢ GIÁ THU CŨ LÊN ĐỜI (VNĐ)</span><input type="number" [(ngModel)]="productForm.tradeInSubsidy"></label>
+              <label class="cps-field"><span>GIẢM THÊM SMEMBER (VNĐ)</span><input type="number" [(ngModel)]="productForm.smemberDiscount"></label>
+              <label class="cps-field"><span>RAM / BỘ NHỚ</span>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <input [(ngModel)]="productForm.ram" placeholder="8GB">
+                  <input [(ngModel)]="productForm.storage" placeholder="256GB">
+                </div>
+              </label>
+              <label class="cps-field"><span>MÀU SẮC & BẢO HÀNH (THÁNG)</span>
+                <div style="display: grid; grid-template-columns: 1fr 90px; gap: 6px;">
+                  <input [(ngModel)]="productForm.color" placeholder="Titan Tự Nhiên">
+                  <input type="number" [(ngModel)]="productForm.warrantyMonths" placeholder="12">
+                </div>
+              </label>
+              <label class="cps-field"><span>MÀN HÌNH</span><input [(ngModel)]="productForm.screenSize"></label>
+              <label class="cps-field"><span>VI XỬ LÝ (CHIPSET)</span><input [(ngModel)]="productForm.chipset"></label>
+              <label class="cps-field"><span>CAMERA</span><input [(ngModel)]="productForm.camera"></label>
+              <label class="cps-field"><span>PIN & SẠC</span><input [(ngModel)]="productForm.battery"></label>
+              <label class="cps-field"><span>HỆ ĐIỀU HÀNH</span><input [(ngModel)]="productForm.os"></label>
+              <label class="cps-field"><span>LINK ẢNH SẢN PHẨM (TÙY CHỌN)</span><input [(ngModel)]="productForm.imageUrl" placeholder="https://..."></label>
+            </div>
+
+            <label class="cps-field">
+              <span>DANH SÁCH KHUYẾN MÃI (MỖI DÒNG 1 ƯU ĐÃI)</span>
+              <textarea rows="3" [(ngModel)]="productForm.promoText"></textarea>
+            </label>
+
+            <label class="cps-field">
+              <span>MÔ TẢ SẢN PHẨM</span>
+              <textarea rows="2" [(ngModel)]="productForm.description"></textarea>
+            </label>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+              <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; font-weight: 700;">
+                <label><input type="checkbox" [(ngModel)]="productForm.featured"> Nổi bật trang chủ</label>
+                <label class="text-red"><input type="checkbox" [(ngModel)]="productForm.flashSale"> Đưa vào HOT SALE CUỐI TUẦN</label>
+                <label><input type="checkbox" [(ngModel)]="productForm.installmentZeroPercent"> Hỗ trợ Trả góp 0%</label>
+              </div>
+              <button type="button" class="cps-btn-red" [disabled]="savingProduct" (click)="saveProduct()">
+                {{ savingProduct ? 'Đang lưu Product & Inventory...' : 'Lưu sản phẩm & Cập nhật kho' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="cps-table-wrap">
+          <table class="cps-table">
+            <thead>
+              <tr>
+                <th>Điện thoại / SKU</th>
+                <th>Phiên bản</th>
+                <th>Giá bán / Giá gốc</th>
+                <th>Chính sách CPS</th>
+                <th>Tồn kho trực tiếp</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of filteredProducts; track p.id || p.skuCode) {
+                <tr>
+                  <td>
+                    <strong>{{ p.name }}</strong>
+                    @if (p.flashSale) { <span class="cps-discount-ribbon" style="margin-left: 6px;">HOT SALE</span> }
+                    <div style="font-size: 11px; color: var(--cps-muted);">{{ p.skuCode }}</div>
+                  </td>
+                  <td>{{ p.brand }} · {{ p.ram }}/{{ p.storage }}<div style="font-size: 11px; color: var(--cps-muted);">{{ p.color }}</div></td>
+                  <td>
+                    <strong class="text-red">{{ p.price | vnd }}</strong>
+                    @if (p.originalPrice) { <div style="font-size: 11px; color: #9ca3af; text-decoration: line-through;">{{ p.originalPrice | vnd }}</div> }
+                  </td>
+                  <td style="font-size: 11.5px;">
+                    <div>Thu cũ: <strong>{{ (p.tradeInSubsidy || 1500000) | vnd }}</strong></div>
+                    <div>Smember: <strong>-{{ (p.smemberDiscount || 150000) | vnd }}</strong></div>
+                  </td>
+                  <td>
+                    <div style="display: inline-flex; gap: 6px; align-items: center;">
+                      <input
+                        type="number"
+                        min="0"
+                        [(ngModel)]="stockDrafts[p.skuCode]"
+                        style="width: 68px; height: 32px; padding: 0 8px; border: 1px solid var(--cps-line); border-radius: 6px; font-weight: 700;">
+                      <button type="button" class="cps-btn-red-sm" (click)="saveInlineStock(p.skuCode)">Lưu</button>
+                    </div>
+                  </td>
+                  <td>
+                    <div style="display: flex; gap: 8px;">
+                      <button type="button" class="cps-btn-ghost" (click)="openEditProductForm(p)">Sửa</button>
+                      <button type="button" class="cps-btn-ghost text-red" (click)="deleteProduct(p)">Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 3: DUYỆT & XỬ LÝ ĐƠN HÀNG -->
+    @if (activeTab === 'orders') {
+      <section class="cps-white-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            @for (st of ['ALL', 'PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED']; track st) {
+              <button
+                type="button"
+                class="cps-chip-toggle"
+                [class.active]="orderStatusFilter === st"
+                (click)="orderStatusFilter = st; loadOrders()">
+                {{ st === 'ALL' ? 'Tất cả' : st }}
+              </button>
+            }
+          </div>
+          <input
+            [(ngModel)]="orderSearch"
+            placeholder="Tìm mã đơn #CPS..., SĐT, tên khách..."
+            style="height: 36px; min-width: 250px; padding: 0 12px; border: 1px solid var(--cps-line); border-radius: 8px; font-size: 12.5px;">
+        </div>
+
+        @for (o of filteredOrders; track o.id || o.orderNumber) {
+          <div class="cps-order-card" style="border: 1px solid var(--cps-line);">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+              <div>
+                <strong>#{{ o.orderNumber || o.id }}</strong> · {{ o.customerName }} ({{ o.customerPhone || o.customerEmail }})
+                <span class="cps-installment-tag" style="margin-left: 6px;">{{ o.deliveryType || 'HOME_DELIVERY' }}</span>
+                @if (o.paymentPlan === 'INSTALLMENT_0') {
+                  <span class="cps-installment-tag" style="margin-left: 4px;">Trả góp 0% ({{ o.installmentMonths }}T)</span>
+                }
+                <div style="font-size: 12px; color: var(--cps-muted); margin-top: 3px;">
+                  📍 {{ o.shippingAddress }} · Đặt lúc {{ o.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <span class="cps-badge" [ngClass]="'st-' + (o.status || 'PENDING').toLowerCase()">{{ o.status }}</span>
+                <div class="text-red" style="font-weight: 900; font-size: 16px; margin-top: 4px;">{{ (o.totalAmount ?? o.price) | vnd }}</div>
+              </div>
+            </div>
+
+            <div style="background: #f9fafb; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px;">
+              @for (it of (o.items || []); track it.id || it.skuCode) {
+                <div>• <strong>{{ it.productName }}</strong> ({{ it.skuCode }}) × {{ it.quantity }} — {{ it.lineTotal | vnd }}</div>
+              }
+              @if (o.warrantyPackage) { <div>• 🛡️ Gói bảo hành: <strong>{{ o.warrantyPackage }}</strong> (+{{ o.warrantyFee | vnd }})</div> }
+              @if (o.tradeInDevice) { <div class="text-red">• 🔄 Yêu cầu thẩm định Thu cũ: <strong>{{ o.tradeInDevice }}</strong> (~{{ o.tradeInEstimate | vnd }})</div> }
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+              <span style="font-size: 12px; color: var(--cps-muted);">Thanh toán: <strong>{{ o.paymentMethod }}</strong> ({{ o.paymentStatus }})</span>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                @if (o.status === 'PENDING') {
+                  <button type="button" class="cps-btn-red-sm" (click)="changeOrderStatus(o, 'CONFIRMED')">✓ Xác nhận & Giữ máy</button>
+                }
+                @if (o.status === 'CONFIRMED') {
+                  <button type="button" class="cps-btn-red-sm" (click)="changeOrderStatus(o, 'SHIPPING')">🚚 Xuất kho giao nhanh 2H</button>
+                }
+                @if (o.status === 'SHIPPING') {
+                  <button type="button" class="cps-btn-red-sm" style="background: var(--cps-green);" (click)="changeOrderStatus(o, 'DELIVERED', 'PAID')">★ Bàn giao hoàn tất & Thu tiền</button>
+                }
+                @if (o.status !== 'CANCELLED' && o.status !== 'DELIVERED') {
+                  <button type="button" class="cps-btn-ghost text-red" (click)="changeOrderStatus(o, 'CANCELLED')">✕ Hủy & Hoàn kho</button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- TAB 4: QUẢN LÝ MÃ GIẢM GIÁ VNĐ -->
+    @if (activeTab === 'vouchers') {
+      <div class="cps-two-col">
+        <section class="cps-white-card">
+          <h3>Phát hành Mã giảm giá CellphoneS (VNĐ)</h3>
+          <form (ngSubmit)="createVoucher()">
+            <div class="cps-form-grid">
+              <label class="cps-field"><span>MÃ CODE *</span><input [(ngModel)]="voucherForm.code" name="vc" placeholder="APPLE1TR" required></label>
+              <label class="cps-field">
+                <span>HÌNH THỨC GIẢM</span>
+                <select [(ngModel)]="voucherForm.discountType" name="vt">
+                  <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                  <option value="PERCENT">Phần trăm (%)</option>
+                </select>
+              </label>
+            </div>
+            <label class="cps-field"><span>MÔ TẢ ƯU ĐÃI *</span><input [(ngModel)]="voucherForm.description" name="vd" placeholder="Giảm 1.000.000₫ cho iPhone từ 25 triệu" required></label>
+            <div class="cps-form-grid">
+              <label class="cps-field"><span>MỨC GIẢM ({{ voucherForm.discountType === 'PERCENT' ? '%' : 'VNĐ' }})</span><input type="number" [(ngModel)]="voucherForm.discountValue" name="vv"></label>
+              <label class="cps-field"><span>ĐƠN TỐI THIỂU (VNĐ)</span><input type="number" [(ngModel)]="voucherForm.minOrderAmount" name="vmin"></label>
+              <label class="cps-field"><span>TRẦN GIẢM TỐI ĐA (VNĐ)</span><input type="number" [(ngModel)]="voucherForm.maxDiscountAmount" name="vmax"></label>
+              <label class="cps-field"><span>TỔNG LƯỢT SỬ DỤNG</span><input type="number" [(ngModel)]="voucherForm.usageLimit" name="vlim"></label>
+            </div>
+            <button type="submit" class="cps-btn-red full">+ Tạo mã giảm giá</button>
+          </form>
+        </section>
+
+        <section class="cps-white-card">
+          <h3>Danh sách Voucher đang cấu hình</h3>
+          <div style="display: grid; gap: 10px;">
+            @for (v of vouchers; track v.id || v.code) {
+              <div style="padding: 12px; border: 1px solid var(--cps-line); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;" [style.opacity]="v.active ? 1 : 0.55">
+                <div>
+                  <strong class="text-red">{{ v.code }}</strong>
+                  <span class="cps-badge" [ngClass]="v.active ? 'st-delivered' : 'st-cancelled'" style="margin-left: 8px;">{{ v.active ? 'Đang bật' : 'Tạm tắt' }}</span>
+                  <div style="font-size: 12.5px; margin: 4px 0;">{{ v.description }}</div>
+                  <small style="color: var(--cps-muted);">
+                    Đơn tối thiểu: {{ v.minOrderAmount | vnd }} · Đã dùng: {{ v.usedCount || 0 }}/{{ v.usageLimit }}
+                  </small>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="cps-btn-ghost" (click)="toggleVoucher(v)">{{ v.active ? 'Tắt' : 'Bật' }}</button>
+                  <button type="button" class="cps-btn-ghost text-red" (click)="removeVoucher(v)">Xóa</button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+  </div>
+</main>

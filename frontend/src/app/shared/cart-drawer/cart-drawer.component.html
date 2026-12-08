@@ -1,0 +1,101 @@
+@if (cartService.drawerOpen()) {
+  <div class="cps-modal-backdrop" (click)="cartService.closeDrawer()"></div>
+  <aside class="cps-cart-drawer" role="dialog" aria-label="Giỏ hàng CellphoneS">
+    <div class="cps-drawer-head">
+      <div>
+        <strong>🛍️ Giỏ hàng của bạn ({{ cartService.totalItems() }})</strong>
+        <small>Miễn phí giao nhanh 2h nội thành & nhận tại cửa hàng</small>
+      </div>
+      <button type="button" class="cps-close-btn" (click)="cartService.closeDrawer()">✕</button>
+    </div>
+
+    @if (cartService.items().length === 0) {
+      <div class="cps-drawer-empty">
+        <div class="empty-bag-icon">🛒</div>
+        <h4>Giỏ hàng của bạn đang trống</h4>
+        <p>Hãy chọn thêm điện thoại chính hãng VN/A đang có ưu đãi hấp dẫn tại CellphoneS nhé!</p>
+        <button type="button" class="cps-btn-red" (click)="cartService.closeDrawer()">Quay lại chọn máy</button>
+      </div>
+    } @else {
+      <div class="cps-drawer-list">
+        @for (item of cartService.items(); track item.product.skuCode) {
+          <div class="cps-drawer-item">
+            <div class="cps-drawer-thumb">
+              @if (item.product.imageUrl) {
+                <img [src]="item.product.imageUrl" [alt]="item.product.name">
+              } @else {
+                <div class="cps-phone-mini"></div>
+              }
+            </div>
+            <div class="cps-drawer-info">
+              <div class="cps-drawer-title-row">
+                <strong>{{ item.product.name }}</strong>
+                <button type="button" class="cps-del-btn" (click)="cartService.removeItem(item.product.skuCode)">🗑</button>
+              </div>
+              <span class="cps-variant-tag">{{ item.product.storage }} · {{ item.product.color }}</span>
+              <div class="cps-drawer-price-row">
+                <strong class="text-red">{{ item.product.price * item.quantity | vnd }}</strong>
+                <div class="cps-qty-box">
+                  <button type="button" (click)="cartService.updateQuantity(item.product.skuCode, item.quantity - 1)">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" (click)="cartService.updateQuantity(item.product.skuCode, item.quantity + 1)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="cps-drawer-promo">
+        <span class="promo-box-title">🎟️ MÃ GIẢM GIÁ CELLPHONES</span>
+        <div class="cps-chip-row">
+          @for (code of quickVouchers; track code) {
+            <button
+              type="button"
+              class="cps-voucher-pill"
+              [class.active]="voucherInput === code"
+              (click)="applyVoucher(code)">
+              {{ code }}
+            </button>
+          }
+        </div>
+        <div class="cps-input-group">
+          <input [(ngModel)]="voucherInput" placeholder="Nhập hoặc chọn mã giảm giá..." (keyup.enter)="applyVoucher()">
+          <button type="button" [disabled]="checkingVoucher()" (click)="applyVoucher()">Áp dụng</button>
+        </div>
+        @if (voucherFeedback(); as fb) {
+          <p class="cps-voucher-status" [class.ok]="fb.valid" [class.err]="!fb.valid">{{ fb.message }}</p>
+        }
+      </div>
+
+      <div class="cps-drawer-foot">
+        <div class="cps-sum-row">
+          <span>Tạm tính ({{ cartService.totalItems() }} sản phẩm)</span>
+          <strong>{{ cartService.subtotal() | vnd }}</strong>
+        </div>
+        @if (smemberDiscount() > 0) {
+          <div class="cps-sum-row green">
+            <span>Chiết khấu hạng {{ sessionService.smemberTier() }}</span>
+            <strong>-{{ smemberDiscount() | vnd }}</strong>
+          </div>
+        }
+        @if (voucherFeedback()?.valid) {
+          <div class="cps-sum-row green">
+            <span>Voucher ({{ voucherFeedback()!.code }})</span>
+            <strong>-{{ voucherFeedback()!.discountAmount | vnd }}</strong>
+          </div>
+        }
+        <div class="cps-sum-row total">
+          <span>Tạm tính cần thanh toán</span>
+          <strong class="text-red">{{ estimatedFinal() | vnd }}</strong>
+        </div>
+        <div class="cps-drawer-btns">
+          <button type="button" class="cps-btn-outline" (click)="cartService.clearCart()">Xóa tất cả</button>
+          <button type="button" class="cps-btn-red full" (click)="proceedToCheckout()">
+            Mua ngay ({{ cartService.totalItems() }})
+          </button>
+        </div>
+      </div>
+    }
+  </aside>
+}

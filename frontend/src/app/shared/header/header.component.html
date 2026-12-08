@@ -1,16 +1,90 @@
-<header class="site-header">
-  <a class="brand" routerLink="/" aria-label="Northstar Shop - trang chủ">
-    <span class="brand-mark">N</span>
-    <span class="brand-copy"><strong>northstar</strong><small>MICROSERVICES SHOP</small></span>
-  </a>
+<div class="cps-topbar">
+  <div class="cps-container cps-topbar-inner">
+    <span>🔄 <strong>Thu cũ lên đời</strong> trợ giá đến 3 Triệu</span>
+    <span>⚡ <strong>Giao nhanh 2H</strong> miễn phí nội thành</span>
+    <span>💳 <strong>Trả góp 0%</strong> lãi suất · Không phí ẩn</span>
+    <span class="hide-sm">🎁 <strong>Smember / S-Student</strong> giảm thêm đến 500K</span>
+  </div>
+</div>
 
-  <nav class="main-nav" aria-label="Điều hướng chính">
-    <a routerLink="/" [routerLinkActiveOptions]="{exact: true}" routerLinkActive="active">Cửa hàng</a>
-    <a routerLink="/add-product" routerLinkActive="active">Sản phẩm</a>
-  </nav>
+<header class="cps-header">
+  <div class="cps-container cps-header-main">
+    <a class="cps-logo" routerLink="/" (click)="cpsState.globalSearch.set('')" aria-label="cellphone S+ Trang chủ">
+      <span class="cps-logo-text">cellphone</span>
+      <span class="cps-logo-s">S<sup>+</sup></span>
+    </a>
 
-  <div class="header-actions">
-    <span class="environment-badge"><span></span> MVP LOCAL</span>
-    <a class="mailpit-link" href="http://localhost:8025" target="_blank" rel="noreferrer">Hộp thư demo <span aria-hidden="true">↗</span></a>
+    <a routerLink="/" class="cps-header-box hide-md">
+      <span class="box-icon">☰</span>
+      <span>Danh mục</span>
+    </a>
+
+    <div class="cps-city-picker">
+      <button type="button" class="cps-header-box city-btn" (click)="cityMenuOpen = !cityMenuOpen">
+        <span class="box-icon">📍</span>
+        <span class="city-copy">
+          <small>Xem giá, tồn kho tại</small>
+          <strong>{{ cpsState.selectedCity() }} ▾</strong>
+        </span>
+      </button>
+      @if (cityMenuOpen) {
+        <div class="city-dropdown">
+          @for (c of cities; track c) {
+            <button type="button" [class.active]="cpsState.selectedCity() === c" (click)="chooseCity(c)">
+              📍 {{ c }} ({{ cpsState.storesByCity[c].length }} cửa hàng)
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="cps-search-wrap">
+      <div class="cps-search-bar">
+        <span class="cps-search-icon">🔍</span>
+        <input
+          type="search"
+          [ngModel]="cpsState.globalSearch()"
+          (ngModelChange)="onSearchInput($event)"
+          placeholder="Bạn cần tìm điện thoại gì hôm nay?">
+      </div>
+      <div class="cps-hot-keywords hide-sm">
+        @for (kw of hotKeywords; track kw) {
+          <button type="button" (click)="pickHotKeyword(kw)">{{ kw }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="cps-header-actions">
+      <a href="tel:18002097" class="cps-action-item hide-lg">
+        <span class="act-icon">📞</span>
+        <span><small>Gọi mua hàng</small><strong>1800.2097</strong></span>
+      </a>
+
+      <a routerLink="/orders" routerLinkActive="active-nav" class="cps-action-item">
+        <span class="act-icon">🚚</span>
+        <span><small>Tra cứu</small><strong>Đơn hàng</strong></span>
+      </a>
+
+      <button type="button" class="cps-action-item cps-cart-btn" (click)="cartService.openDrawer()">
+        <span class="act-icon cart-icon-wrap">
+          🛍️
+          <em class="cps-cart-count">{{ cartService.totalItems() }}</em>
+        </span>
+        <span><small>Giỏ</small><strong>hàng</strong></span>
+      </button>
+
+      <a routerLink="/account" routerLinkActive="active-nav" class="cps-smember-btn">
+        <span class="act-icon">👤</span>
+        <span>
+          <small>{{ sessionService.smemberTier() }}</small>
+          <strong>{{ sessionService.currentProfile().firstName }}</strong>
+        </span>
+      </a>
+
+      <div class="cps-role-toggle" title="Chuyển nhanh chế độ Khách hàng / Quản trị Admin">
+        <button type="button" [class.on]="!sessionService.isAdminMode()" (click)="switchToCustomer()">Khách</button>
+        <button type="button" [class.on]="sessionService.isAdminMode()" (click)="switchToAdmin()">Admin</button>
+      </div>
+    </div>
   </div>
 </header>

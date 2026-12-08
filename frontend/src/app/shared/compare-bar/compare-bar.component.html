@@ -1,0 +1,78 @@
+@if (cpsState.compareList().length > 0) {
+  <div class="cps-compare-dock">
+    <div class="cps-container cps-compare-dock-inner">
+      <div class="compare-slots">
+        @for (item of cpsState.compareList(); track item.skuCode) {
+          <div class="compare-slot filled">
+            <div>
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.price | vnd }}</small>
+            </div>
+            <button type="button" (click)="cpsState.removeFromCompare(item.skuCode)" title="Bỏ khỏi so sánh">✕</button>
+          </div>
+        }
+        @if (cpsState.compareList().length < 3) {
+          <div class="compare-slot empty">
+            <span>+ Chọn thêm máy để so sánh ({{ cpsState.compareList().length }}/3)</span>
+          </div>
+        }
+      </div>
+
+      <div class="compare-dock-actions">
+        <button
+          type="button"
+          class="cps-btn-red"
+          [disabled]="cpsState.compareList().length < 2"
+          (click)="cpsState.compareModalOpen.set(true)">
+          So sánh ngay ({{ cpsState.compareList().length }})
+        </button>
+        <button type="button" class="cps-btn-ghost" (click)="cpsState.clearCompare()">Thu gọn / Xóa</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (cpsState.compareModalOpen()) {
+  <div class="cps-modal-backdrop" (click)="cpsState.compareModalOpen.set(false)"></div>
+  <div class="cps-compare-modal" role="dialog" aria-label="Bảng so sánh thông số chi tiết">
+    <div class="cps-modal-head">
+      <h3>So sánh chi tiết thông số kỹ thuật</h3>
+      <button type="button" class="cps-close-btn" (click)="cpsState.compareModalOpen.set(false)">✕ Đóng</button>
+    </div>
+
+    <div class="cps-compare-table-wrap">
+      <table class="cps-compare-table">
+        <thead>
+          <tr>
+            <th>Tiêu chí so sánh</th>
+            @for (p of cpsState.compareList(); track p.skuCode) {
+              <th>
+                <a [routerLink]="['/product', p.id || p.skuCode]" (click)="cpsState.compareModalOpen.set(false)">
+                  <strong>{{ p.name }}</strong>
+                </a>
+                <div class="cmp-price">{{ p.price | vnd }}</div>
+                <button
+                  type="button"
+                  class="cps-btn-red-sm"
+                  (click)="cartService.addToCart(p, 1); cpsState.compareModalOpen.set(false); cartService.openDrawer()">
+                  + Thêm vào giỏ
+                </button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Ưu đãi Smember</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>Giảm thêm {{ (p.smemberDiscount || 150000) | vnd }}</td> }</tr>
+          <tr><td>Trợ giá Thu cũ lên đời</td>@for (p of cpsState.compareList(); track p.skuCode) { <td class="text-red">Lên tới {{ (p.tradeInSubsidy || 1500000) | vnd }}</td> }</tr>
+          <tr><td>Màn hình</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>{{ p.screenSize || 'OLED 120Hz' }}</td> }</tr>
+          <tr><td>Vi xử lý (Chipset)</td>@for (p of cpsState.compareList(); track p.skuCode) { <td><strong>{{ p.chipset }}</strong></td> }</tr>
+          <tr><td>RAM / Bộ nhớ trong</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>{{ p.ram }} / {{ p.storage }}</td> }</tr>
+          <tr><td>Hệ thống Camera</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>{{ p.camera }}</td> }</tr>
+          <tr><td>Dung lượng Pin & Sạc</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>{{ p.battery }}</td> }</tr>
+          <tr><td>Hệ điều hành</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>{{ p.os }}</td> }</tr>
+          <tr><td>Bảo hành chính hãng</td>@for (p of cpsState.compareList(); track p.skuCode) { <td>{{ p.warrantyMonths || 12 }} tháng tại TTBH</td> }</tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

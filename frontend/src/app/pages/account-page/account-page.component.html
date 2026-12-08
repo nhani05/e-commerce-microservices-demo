@@ -1,0 +1,124 @@
+<main class="cps-home-main">
+  <div class="cps-container">
+    <!-- THẺ SMEMBER ĐỎ ĐẶC TRƯNG CELLPHONES -->
+    <section class="cps-pdp-gallery-box" style="min-height: 0; grid-template-columns: 1fr auto; margin-bottom: 18px;">
+      <div>
+        <span class="banner-pill">HỘI VIÊN SMEMBER CELLPHONES</span>
+        <h1 style="margin: 6px 0; font-size: 26px;">Xin chào, {{ sessionService.fullName() }}</h1>
+        <p style="margin: 0; font-size: 13px; opacity: .95;">
+          Hạng hiện tại: <strong>{{ sessionService.smemberTier() }}</strong> ·
+          Email: {{ sessionService.currentProfile().email }} ·
+          Đã lưu Yêu thích: <strong>{{ cpsState.wishlistSkus().length }} sản phẩm</strong>
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a routerLink="/orders" class="banner-price-tag">🚚 Lịch sử đơn mua</a>
+        @if (sessionService.isAdminMode()) {
+          <a routerLink="/admin" class="banner-price-tag">⚙️ Trang Quản trị Admin</a>
+        }
+      </div>
+    </section>
+
+    @if (notice) {
+      <div class="cps-white-card" style="border-left: 4px solid var(--cps-green); margin-bottom: 14px; color: var(--cps-green); font-weight: 700; font-size: 13px;">{{ notice }}</div>
+    }
+    @if (error) {
+      <div class="cps-white-card" style="border-left: 4px solid var(--cps-red); margin-bottom: 14px; color: var(--cps-red); font-weight: 700; font-size: 13px;">{{ error }}</div>
+    }
+
+    <div class="cps-two-col">
+      <!-- CHUYỂN NHANH 1-CLICK HOẶC ĐĂNG NHẬP / ĐĂNG KÝ SMEMBER -->
+      <section class="cps-white-card">
+        <div class="cps-status-tabs">
+          <button type="button" [class.active]="authTab === 'SWITCH'" (click)="authTab = 'SWITCH'">⚡ Chuyển nhanh Smember / Admin</button>
+          <button type="button" [class.active]="authTab === 'LOGIN'" (click)="authTab = 'LOGIN'">Đăng nhập</button>
+          <button type="button" [class.active]="authTab === 'REGISTER'" (click)="authTab = 'REGISTER'">Đăng ký Smember</button>
+        </div>
+
+        @if (authTab === 'SWITCH') {
+          <p style="font-size: 12.5px; color: var(--cps-muted); margin-top: 0;">
+            Chạm 1 lần để đổi nhanh giữa khách hàng hạng <strong>S-VIP</strong>, học sinh sinh viên <strong>S-STUDENT</strong> hoặc <strong>Quản trị viên Admin</strong>:
+          </p>
+          <div style="display: grid; gap: 10px;">
+            @for (acc of sessionService.profiles(); track acc.email) {
+              <div
+                class="cps-radio-card"
+                [class.selected]="sessionService.currentProfile().email === acc.email"
+                (click)="selectProfile(acc)"
+                style="justify-content: space-between; align-items: center;">
+                <div>
+                  <strong style="font-size: 14px;">{{ acc.lastName }} {{ acc.firstName }}</strong>
+                  <div style="font-size: 12px; color: var(--cps-muted);">{{ acc.email }} @if (acc.phone) { · {{ acc.phone }} }</div>
+                </div>
+                <span class="cps-discount-ribbon">{{ acc.memberTier || acc.role }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="cps-promo-note-box" style="margin-top: 14px; margin-bottom: 0;">
+            <strong>Quyền lợi chiết khấu tự động theo hạng Smember:</strong>
+            <div>• <strong>S-VIP</strong>: Giảm trực tiếp 1% (tối đa 500.000₫) mọi đơn điện thoại</div>
+            <div>• <strong>S-STUDENT</strong> (HSSV): Giảm thêm 0.8% (tối đa 350.000₫) + Mã HSSV300K</div>
+            <div>• <strong>S-MEM</strong>: Giảm thêm 0.5% (tối đa 250.000₫)</div>
+          </div>
+        } @else if (authTab === 'LOGIN') {
+          <form (ngSubmit)="doLogin()">
+            <p style="font-size: 12px; color: var(--cps-muted);">Tài khoản mẫu: <code>minh.nguyen&#64;example.com</code> (MK: <code>123456</code>) hoặc <code>admin&#64;northstar.vn</code> (MK: <code>admin123</code>)</p>
+            <label class="cps-field"><span>EMAIL SMEMBER</span><input type="email" [(ngModel)]="loginEmail" name="lEmail" required></label>
+            <label class="cps-field"><span>MẬT KHẨU</span><input type="password" [(ngModel)]="loginPassword" name="lPass"></label>
+            <button type="submit" class="cps-btn-red full">Đăng nhập Smember</button>
+          </form>
+        } @else {
+          <form (ngSubmit)="doRegister()">
+            <div class="cps-form-grid">
+              <label class="cps-field"><span>HỌ & ĐỆM</span><input [(ngModel)]="regLastName" name="rLast" placeholder="Nguyễn"></label>
+              <label class="cps-field"><span>TÊN *</span><input [(ngModel)]="regFirstName" name="rFirst" placeholder="Tuấn" required></label>
+            </div>
+            <div class="cps-form-grid">
+              <label class="cps-field"><span>EMAIL *</span><input type="email" [(ngModel)]="regEmail" name="rEmail" placeholder="tuan@example.com" required></label>
+              <label class="cps-field"><span>SỐ ĐIỆN THOẠI</span><input [(ngModel)]="regPhone" name="rPhone" placeholder="0909112233"></label>
+            </div>
+            <label class="cps-field">
+              <span>ĐỐI TƯỢNG ĐĂNG KÝ HỘI VIÊN</span>
+              <select [(ngModel)]="regTier" name="rTier">
+                <option value="S-NEW">Smember Mới (S-NEW)</option>
+                <option value="S-STUDENT">Học sinh - Sinh viên (S-STUDENT - Giảm thêm 0.8%)</option>
+                <option value="S-MEM">Thành viên Thân thiết (S-MEM - Giảm thêm 0.5%)</option>
+              </select>
+            </label>
+            <label class="cps-field"><span>ĐỊA CHỈ NHẬN HÀNG</span><input [(ngModel)]="regAddress" name="rAddr" placeholder="Quận 1, TP. Hồ Chí Minh"></label>
+            <label class="cps-field"><span>MẬT KHẨU</span><input type="password" [(ngModel)]="regPassword" name="rPass" placeholder="Tạo mật khẩu"></label>
+            <button type="submit" class="cps-btn-red full">Đăng ký hội viên Smember ngay</button>
+          </form>
+        }
+      </section>
+
+      <!-- CẬP NHẬT HỒ SƠ & HẠNG SMEMBER -->
+      <section class="cps-white-card">
+        <h3>Cập nhật thông tin & Sổ địa chỉ Smember</h3>
+        <form (ngSubmit)="saveCurrentProfile()">
+          <div class="cps-form-grid">
+            <label class="cps-field"><span>HỌ & TÊN ĐỆM</span><input [(ngModel)]="editLastName" name="eLast"></label>
+            <label class="cps-field"><span>TÊN</span><input [(ngModel)]="editFirstName" name="eFirst"></label>
+          </div>
+          <div class="cps-form-grid">
+            <label class="cps-field"><span>SỐ ĐIỆN THOẠI</span><input [(ngModel)]="editPhone" name="ePhone"></label>
+            <label class="cps-field">
+              <span>HẠNG SMEMBER (DEMO)</span>
+              <select [(ngModel)]="editTier" name="eTier">
+                <option value="S-NEW">S-NEW</option>
+                <option value="S-STUDENT">S-STUDENT (HSSV)</option>
+                <option value="S-MEM">S-MEM</option>
+                <option value="S-VIP">S-VIP (Cao cấp nhất)</option>
+              </select>
+            </label>
+          </div>
+          <label class="cps-field"><span>ĐỊA CHỈ GIAO NHANH 2H MẶC ĐỊNH</span><input [(ngModel)]="editAddress" name="eAddr"></label>
+          <button type="submit" class="cps-btn-red" [disabled]="savingProfile">
+            {{ savingProfile ? 'Đang lưu...' : 'Lưu cập nhật hồ sơ' }}
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
